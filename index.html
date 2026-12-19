@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Aangan Estate</title>
+<meta name="claude:search" content="A showcase website for a wedding and puja estate with a live cinematic 3D film that plays as the page opens. A Welcome button runs a guided film tour from the gate through reception, the grounds, the puja hall, the residences and a wedding ceremony in the marriage hall. Below are the spaces, event types, a gallery of rendered stills and an enquiry form, with a link to the full architectural model.">
+<meta name="description" content="A walled 30,000 sq ft estate with a puja hall, family residences and a 5,000 sq ft pillar-free marriage hall.">
+<meta name="theme-color" content="#3d0c17">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#150a0e);--ink:light-dark(#22161a,#f4ebe4);--soft:light-dark(#6b5a5f,#c9b8b0);
+  --maroon:#5c1426;--deep:#3d0c17;--gold:#f0a724;--goldk:#2a1606;--line:light-dark(#eadfd9,#3a2329);--panel:light-dark(#fbf6f2,#1f1015)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+h2{font-size:clamp(32px,4.4vw,50px)}h3{font-size:22px}
+a{color:inherit}img{max-width:100%;display:block}
+button,.btn{font:600 16px/1 Manrope,sans-serif;border:0;border-radius:999px;min-height:46px;padding:0 24px;cursor:pointer;display:inline-flex;align-items:center;gap:10px;text-decoration:none}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.band{padding-block:clamp(48px,7vw,104px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{font-size:clamp(17px,1.6vw,19px);color:var(--soft);max-width:62ch}
+
+/* nav */
+nav{position:fixed;inset:0 0 auto;z-index:30;display:flex;align-items:center;gap:20px;padding:14px max(4vw,16px);padding-top:max(14px,env(safe-area-inset-top));color:#fff;transition:background .3s}
+nav.solid{background:rgba(32,8,14,.86);backdrop-filter:blur(10px)}
+nav .brand{font:22px Marcellus,serif;text-decoration:none;margin-right:auto;white-space:nowrap}
+nav .links{display:flex;gap:22px}nav .links a{text-decoration:none;font-weight:500;opacity:.88}nav .links a:hover{opacity:1}
+nav .arch{background:rgba(255,255,255,.14);color:#fff;min-height:42px;padding:0 18px;border:1px solid rgba(255,255,255,.35)}
+@media(max-width:880px){nav .links{display:none}}
+
+/* hero film */
+.hero{position:relative;height:100svh;min-height:560px;background:#1a0d10;color:#fff;overflow:hidden}
+#film{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,6,10,.55) 0,rgba(20,6,10,0) 26%,rgba(20,6,10,0) 48%,rgba(20,6,10,.82) 100%);pointer-events:none}
+.copy{position:absolute;left:0;right:0;bottom:0;padding:0 max(5vw,16px) max(48px,env(safe-area-inset-bottom));max-width:1240px;margin:0 auto}
+.copy p.where{margin:0 0 12px;font-weight:500;opacity:.9}
+.copy h1{font-size:clamp(46px,8vw,104px);text-shadow:0 2px 30px rgba(0,0,0,.35)}
+.copy p.sum{max-width:52ch;font-size:clamp(16px,1.7vw,19px);margin:16px 0 26px;opacity:.94}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+#welcome{background:var(--gold);color:var(--goldk);min-height:54px;padding:0 30px;font-size:17px;box-shadow:0 10px 40px rgba(240,167,36,.35)}
+#welcome svg{width:18px;height:18px}
+.ghost{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.4);min-height:54px}
+#loader{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#1a0d10;transition:opacity .9s .2s,visibility 0s 1.1s}
+#loader.done{opacity:0;visibility:hidden}
+#loader div{width:min(320px,80vw);text-align:center}
+#loader b{font:28px Marcellus,serif;display:block;margin-bottom:18px}
+#loader .track{height:3px;background:rgba(255,255,255,.15);border-radius:3px;overflow:hidden}
+#loadbar{height:100%;width:0;background:var(--gold);transition:width .4s}
+#loadmsg{margin-top:12px;font-size:14px;opacity:.8}
+#loader.fail #loadmsg{opacity:1;font-size:16px}
+
+/* tour mode */
+body.touring{overflow:hidden}
+body.touring .hero{position:fixed;inset:0;height:100%;z-index:40}
+body.touring .copy,body.touring .shade,body.touring nav{display:none}
+#tour{position:fixed;inset:0;z-index:45;pointer-events:none;color:#fff}
+#tour .cap{position:absolute;left:max(5vw,18px);bottom:max(22vh,150px);max-width:min(560px,86vw);opacity:0;transform:translateY(12px)}
+#tour.cap-on .cap{animation:cap 6.5s ease forwards}
+@keyframes cap{0%{opacity:0;transform:translateY(12px)}10%,78%{opacity:1;transform:none}100%{opacity:0}}
+#captitle{font:clamp(28px,4vw,46px)/1.05 Marcellus,serif;text-shadow:0 2px 24px rgba(0,0,0,.6);display:block}
+#capsub{display:block;margin-top:8px;font-size:clamp(15px,1.5vw,18px);text-shadow:0 1px 12px rgba(0,0,0,.7);opacity:.92}
+#tour .ctl{position:absolute;left:0;right:0;bottom:0;padding:0 max(4vw,14px) max(16px,env(safe-area-inset-bottom));pointer-events:auto;display:grid;gap:10px}
+#tour .row{display:flex;gap:10px;align-items:center}
+#tour .row button{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.3);min-height:44px;backdrop-filter:blur(6px)}
+#tchapters{display:flex;gap:4px;flex:1}
+#tour #tchapters button{flex:1;min-height:44px;padding:0;background:none;border:0;border-radius:0;display:flex;align-items:center;cursor:pointer}
+#tchapters button span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#tour #tchapters button::before{content:"";display:block;width:100%;height:4px;border-radius:2px;background:rgba(255,255,255,.28)}
+#tour #tchapters button.on::before{background:var(--gold)}
+.prog{height:2px;background:rgba(255,255,255,.18)}#progfill{height:100%;width:0;background:#fff}
+@media(prefers-reduced-motion:reduce){#tour.cap-on .cap{animation:none;opacity:1;transform:none}html{scroll-behavior:auto}}
+
+/* estate */
+.intro{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:end}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.figs div{background:var(--bg);padding:22px}
+.figs b{display:block;font:clamp(34px,4vw,48px)/1 Marcellus,serif;color:var(--maroon)}
+:root[data-theme=dark] .figs b{color:var(--gold)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .figs b{color:var(--gold)}}
+.figs span{display:block;margin-top:8px;color:var(--soft);font-size:15px}
+.day{margin-top:clamp(40px,6vw,72px);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;counter-reset:d}
+.day li{list-style:none;padding:18px 16px 0 0;border-top:2px solid var(--line);position:relative}
+.day li::before{content:"";position:absolute;top:-7px;left:0;width:12px;height:12px;border-radius:50%;background:var(--gold)}
+.day b{display:block;margin-bottom:4px}.day span{color:var(--soft);font-size:15px}
+.day{padding:0;margin-bottom:0}
+@media(max-width:900px){.intro{grid-template-columns:1fr}.day{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:24px}}
+
+/* spaces */
+.spaces{background:var(--panel)}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:18px;margin-bottom:clamp(28px,4vw,48px)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2vw,26px)}
+figure{margin:0}
+.card .ph{aspect-ratio:3/2;border-radius:16px;overflow:hidden;background:linear-gradient(120deg,#2a1218,#4a1a26);position:relative}
+.card .ph img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s,transform 1.2s}
+figure.ready .ph img{opacity:1}.card:hover .ph img{transform:scale(1.03)}
+.card figcaption{padding:16px 4px 0}.card figcaption p{margin:6px 0 0;color:var(--soft);font-size:15px}
+.card .tag{font-size:14px;font-weight:600;color:var(--maroon)}
+:root[data-theme=dark] .card .tag{color:var(--gold)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .card .tag{color:var(--gold)}}
+@media(max-width:980px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.grid{grid-template-columns:1fr}}
+
+/* celebrations */
+.cele{background:var(--deep);color:#f7ece6}
+.cele .lede{color:#d9c3bb}
+.events{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(24px,5vw,72px);margin-top:clamp(28px,4vw,44px)}
+.ev{padding:22px 0;border-top:1px solid rgba(255,255,255,.16);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 18px}
+.ev h3{font-size:24px}.ev p{grid-column:1/-1;margin:0;color:#d9c3bb;font-size:15px;max-width:58ch}
+.ev .cap{font:600 15px Manrope,sans-serif;color:var(--gold);white-space:nowrap;align-self:center}
+.bars{margin-top:8px;grid-column:1/-1;height:6px;background:rgba(255,255,255,.12);border-radius:3px;overflow:hidden}.bars i{display:block;height:100%;background:var(--gold);border-radius:3px}
+.note{font-size:14px;color:#c6aea6;margin-top:22px}
+@media(max-width:800px){.events{grid-template-columns:1fr}}
+
+/* gallery */
+.rail{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;scrollbar-width:thin}
+.rail figure{flex:0 0 min(78vw,560px);scroll-snap-align:start}
+.rail .ph{aspect-ratio:3/2;border-radius:16px;overflow:hidden;background:linear-gradient(120deg,#2a1218,#4a1a26)}
+.rail img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s}.rail figure.ready img{opacity:1}
+.rail figcaption{padding:10px 2px 0;color:var(--soft);font-size:15px}
+.nav2{display:flex;gap:10px}.nav2 button{background:var(--panel);color:var(--ink);border:1px solid var(--line);width:48px;padding:0;justify-content:center}
+
+/* visit */
+.visit{background:var(--panel)}
+.vgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(28px,5vw,80px)}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+label{display:grid;gap:6px;font-weight:600;font-size:14px}
+label.full{grid-column:1/-1}
+input,select,textarea{font:16px Manrope,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px;width:100%}
+textarea{min-height:110px;resize:vertical}
+form button{background:var(--maroon);color:#fff;justify-self:start}
+#sent{grid-column:1/-1;margin:0;color:var(--maroon);font-weight:600}
+:root[data-theme=dark] #sent{color:var(--gold)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #sent{color:var(--gold)}}
+.contact dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 18px;margin:26px 0 0}.contact dt{color:var(--soft)}.contact dd{margin:0;font-weight:600}
+.small{font-size:14px;color:var(--soft)}
+@media(max-width:860px){.vgrid{grid-template-columns:1fr}}@media(max-width:520px){form{grid-template-columns:1fr}}
+
+footer{background:#1a0a0f;color:#e8d8d0}
+footer .wrap{display:flex;flex-wrap:wrap;gap:18px 32px;align-items:center;justify-content:space-between}
+footer .brand{font:24px Marcellus,serif}footer nav2{display:flex}
+footer a{opacity:.85}
+.archcta{background:var(--gold);color:var(--goldk)}
+#replay{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35)}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<nav id="nav">
+  <a class="brand" href="#top">Aangan Estate</a>
+  <div class="links"><a href="#estate">The estate</a><a href="#spaces">Spaces</a><a href="#celebrations">Celebrations</a><a href="#gallery">Gallery</a><a href="#visit">Enquire</a></div>
+  <a class="btn arch" href="model.html">Architecture</a>
+</nav>
+
+<section class="hero" id="top">
+  <canvas id="film" aria-label="Live film of the estate at dusk, lit for a wedding"></canvas>
+  <div class="shade"></div>
+  <div class="copy">
+    <p class="where">Puja hall · Family residences · Marriage hall</p>
+    <h1>Aangan Estate</h1>
+    <p class="sum">A walled 30,000 sq ft estate where the havan, the getting ready and the wedding itself all happen under one gate, with a 5,000 sq ft pillar-free hall at its heart.</p>
+    <div class="cta">
+      <button id="welcome" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3.5v13l11-6.5z" fill="currentColor"/></svg>Welcome</button>
+      <a class="btn ghost" href="model.html">Explore the architecture</a>
+    </div>
+  </div>
+  <div id="loader" role="status"><div><b>Aangan Estate</b><div class="track"><div id="loadbar"></div></div><p id="loadmsg">Opening the gates</p></div></div>
+</section>
+
+<div id="tour" hidden>
+  <div class="cap"><span id="captitle"></span><span id="capsub"></span></div>
+  <div class="ctl">
+    <div class="row"><div id="tchapters" aria-label="Chapters"></div></div>
+    <div class="prog"><div id="progfill"></div></div>
+    <div class="row"><button id="tplay" type="button">Pause</button><button id="texit" type="button">Exit film</button></div>
+  </div>
+</div>
+
+<main>
+<section class="band" id="estate">
+  <div class="wrap">
+    <div class="intro">
+      <div>
+        <h2>Every ritual of the wedding, inside one gate</h2>
+        <p class="lede">Guests park along the front and walk in through a floral gate. The family stays upstairs in the residences, the havan is held in the glass-fronted hall below, and the ceremony moves next door into a hall with no pillars to block a single view of the mandap.</p>
+      </div>
+      <div class="figs">
+        <div><b>30,000</b><span>sq ft walled plot, 100′ × 300′</span></div>
+        <div><b>5,000</b><span>sq ft pillar-free marriage hall</span></div>
+        <div><b>2</b><span>floors of family rooms and the puja hall</span></div>
+        <div><b>20</b><span>car spaces: 18 along the front, 2 at reception</span></div>
+      </div>
+    </div>
+    <ol class="day">
+      <li><b>Arrive</b><span>Parking, the gate and a welcome from security</span></li>
+      <li><b>Reception</b><span>Bookings, planners and the owner’s suite</span></li>
+      <li><b>Puja</b><span>Havan in the ground-floor hall</span></li>
+      <li><b>Get ready</b><span>Bride and family upstairs</span></li>
+      <li><b>Ceremony</b><span>Pheras under the mandap</span></li>
+      <li><b>Celebrate</b><span>Pool deck, bar and the tent ground</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band spaces" id="spaces">
+  <div class="wrap">
+    <div class="head"><h2>The spaces</h2><p class="lede">Rendered from the architectural model, lit as they would be on a wedding evening.</p></div>
+    <div class="grid" id="spacegrid"></div>
+  </div>
+</section>
+
+<section class="band cele" id="celebrations">
+  <div class="wrap">
+    <div class="head"><h2>Celebrations we host</h2><p class="lede">Each space is sized for a different part of the occasion, so nothing has to be cleared away for the next ritual.</p></div>
+    <div class="events" id="events"></div>
+    <p class="note">Capacities are planning estimates from floor area, before furniture layouts and fire approval.</p>
+  </div>
+</section>
+
+<section class="band" id="gallery">
+  <div class="wrap">
+    <div class="head"><h2>Gallery</h2><div class="nav2"><button type="button" id="gprev" aria-label="Previous picture">‹</button><button type="button" id="gnext" aria-label="Next picture">›</button></div></div>
+    <div class="rail" id="rail"></div>
+  </div>
+</section>
+
+<section class="band visit" id="visit">
+  <div class="wrap vgrid">
+    <div class="contact">
+      <h2>Plan your occasion</h2>
+      <p class="lede">Tell us the date and the size of the gathering, and we will walk you through the estate in person.</p>
+      <dl>
+        <dt>Phone</dt><dd>+91 55555 01000</dd>
+        <dt>Email</dt><dd>enquiries@example.com</dd>
+        <dt>Visits</dt><dd>Daily, 10 am to 7 pm</dd>
+        <dt>Address</dt><dd>Estate road, your city</dd>
+      </dl>
+      <p class="small">The venue name, contact details and capacities shown here are placeholders for the pitch.</p>
+    </div>
+    <form id="enq" novalidate>
+      <label>Your name<input id="fname" name="fname" autocomplete="name" required></label>
+      <label>Phone<input id="fphone" name="fphone" type="tel" autocomplete="tel"></label>
+      <label>Date<input id="fdate" name="fdate" type="date"></label>
+      <label>Guests<input id="fguests" name="fguests" type="number" min="10" step="10" placeholder="250"></label>
+      <label class="full">Occasion<select id="ftype" name="ftype"><option>Wedding ceremony</option><option>Puja or havan</option><option>Mehendi or sangeet</option><option>Reception</option><option>Family or corporate event</option></select></label>
+      <label class="full">Anything we should know<textarea id="fnote" name="fnote"></textarea></label>
+      <button type="submit">Send enquiry</button>
+      <p id="sent" role="status" hidden></p>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer class="band">
+  <div class="wrap">
+    <span class="brand">Aangan Estate</span>
+    <div class="cta"><button id="replay" type="button">Watch the film again</button><a class="btn archcta" href="model.html">Open the architectural model</a></div>
+  </div>
+</footer>
+
+<script>
+{
+  const SPACES = [
+    ['hall', 'Marriage hall', '5,000 sq ft, no pillars', 'Fifty by a hundred feet under a steel-truss roof, with the stage and mandap along the west wall and room for round-table seating.'],
+    ['puja', 'Puja and havan hall', 'Ground floor, glass front', 'A 20′ × 25′ hall behind the full-height glass facade, set for a havan with the family seated around the kund.'],
+    ['bride', 'Residences', 'First floor', 'Family rooms with attached baths, an open lounge and the room where the bride gets ready.'],
+    ['office', 'Reception and owner’s suite', 'By the gate', 'Front desk, planners’ office and a private suite, with two car spaces at the door.'],
+    ['pool', 'Pool deck and bar', 'North lawn', 'A 30′ × 20′ pool with a timber deck, bar, barbecue, showers and a lounge round the fire pit.'],
+    ['gate', 'Arrival and parking', 'Front of the estate', 'A vehicle gate and walk-in gate, with the guard, power and surveillance rooms just inside.'],
+  ];
+  document.getElementById('spacegrid').innerHTML = SPACES.map(s => `<figure class="card"><div class="ph"><img data-shot="${s[0]}" alt="${s[1]}"></div><figcaption><span class="tag">${s[2]}</span><h3>${s[1]}</h3><p>${s[3]}</p></figcaption></figure>`).join('');
+  const EVENTS = [
+    ['Wedding ceremony', 'About 250 seated · 450 standing', 'Mandap on the stage, round tables or rows in the hall, and the lawns for the baraat.', 100],
+    ['Puja and havan', 'About 40 seated on the floor', 'The ground-floor hall with the kund at its centre and the foyer for shoes and prasad.', 16],
+    ['Mehendi and sangeet', 'About 150 on the deck and lawns', 'Pool deck, chill zone and the bar, with the fire pit for the evening.', 60],
+    ['Reception dinner', 'About 300 across hall and tents', 'Buffet under the tents on the tent ground, served from the kitchen complex.', 120],
+  ];
+  document.getElementById('events').innerHTML = EVENTS.map(e => `<div class="ev"><h3>${e[0]}</h3><span class="cap">${e[1]}</span><p>${e[2]}</p><div class="bars"><i style="width:${Math.round(e[3] / 1.2)}%"></i></div></div>`).join('');
+  const GAL = [['aerial', 'The estate from above at dusk'], ['gate', 'The floral gate and front parking'], ['gatehouse', 'Guard, power and surveillance rooms'], ['office', 'Reception'], ['pond', 'The lotus pond and lawn'], ['facade', 'The forecourt and glass facade'], ['puja', 'Havan in the puja hall'], ['bride', 'Getting ready upstairs'], ['hall', 'The marriage hall'], ['mandap', 'Pheras under the mandap'], ['tents', 'The tent ground'], ['pool', 'Pool deck, bar and kitchen']];
+  const rail = document.getElementById('rail');
+  rail.innerHTML = GAL.map(g => `<figure><div class="ph"><img data-shot="${g[0]}" alt="${g[1]}"></div><figcaption>${g[1]}</figcaption></figure>`).join('');
+  const go = d => { const w = rail.firstElementChild.getBoundingClientRect().width + 16; rail.scrollBy({ left: d * w, behavior: 'smooth' }); };
+  document.getElementById('gprev').onclick = () => go(-1); document.getElementById('gnext').onclick = () => go(1);
+  rail.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') go(-1); if (e.key === 'ArrowRight') go(1); }); rail.tabIndex = 0;
+  const nav = document.getElementById('nav'); const top = document.getElementById('top');
+  new IntersectionObserver(es => nav.classList.toggle('solid', !es[0].isIntersecting), { rootMargin: '-80px 0px 0px 0px' }).observe(top);
+  document.getElementById('enq').addEventListener('submit', e => {
+    e.preventDefault(); const n = document.getElementById('fname').value.trim(), s = document.getElementById('sent');
+    s.hidden = false; s.textContent = n ? `Thank you, ${n}. Enquiries are not connected yet in this preview, so nothing was sent.` : 'Please add your name so we know who to call.';
+  });
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<script type="module" src="site.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aangan Estate architecture</title>
+<meta name="claude:search" content="An interactive 3D model of a marriage hall complex on a large walled plot: a two-storey white block with a glass curtain-wall front and a chunky side entrance, joined at the back to a large single-storey column-free marriage hall with a stage. Orbit around it, switch between front, entrance, rear and whole-plot views, cut away floors and the hall roof to see room layouts, and toggle day or night lighting. Similar to an architectural massing model or site walkthrough.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--panel:light-dark(rgba(255,255,255,.9),rgba(20,24,32,.88));--ink:light-dark(#14181f,#eef1f5);--mute:light-dark(#555d69,#a9b1bd);--line:light-dark(rgba(20,24,31,.12),rgba(255,255,255,.14));--acc:#0f6e8c;--btn:light-dark(#eef1f4,#2a313c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{font:15px/1.5 Inter,system-ui,sans-serif;color:var(--ink);overflow:hidden;background:#cfdde8}
+#app{position:fixed;inset:0}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#labels{position:absolute;inset:0;pointer-events:none;z-index:1}
+.top{position:absolute;z-index:5;top:14px;left:14px;max-width:min(440px,calc(100% - 28px));background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;backdrop-filter:blur(8px)}
+h1{font:700 30px/1.05 "Inter Tight",Inter,sans-serif;margin:0 0 6px}
+.top p{margin:0;color:var(--mute);font-size:14px}
+.facts{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13px}
+.facts b{font-weight:600;color:var(--ink)}
+.facts span{color:var(--mute)}
+.sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.dock{position:absolute;z-index:5;left:50%;bottom:14px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;width:max-content;max-width:calc(100% - 28px)}
+.bar{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;width:max-content;max-width:calc(100% - 28px);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px;backdrop-filter:blur(8px)}
+.grp{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.grp>i{font-style:normal;font-size:13px;color:var(--mute);padding:0 4px 0 6px}
+button{font:500 14px Inter,sans-serif;color:var(--ink);background:var(--btn);border:1px solid transparent;border-radius:9px;min-height:40px;padding:0 12px;cursor:pointer}
+button:hover{border-color:var(--line)}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.on{background:var(--acc);color:#fff}
+#how{position:absolute;right:14px;top:14px;z-index:5;max-width:min(360px,calc(100% - 28px));background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:13px;color:var(--mute);backdrop-filter:blur(8px)}
+summary{cursor:pointer;color:var(--ink);font-weight:600;min-height:24px}
+#info summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px}#info summary::-webkit-details-marker{display:none}
+.chev{flex:none;width:32px;height:32px;border-radius:8px;background:var(--btn);display:grid;place-items:center}.chev::before{content:"";width:8px;height:8px;border:solid var(--ink);border-width:0 2px 2px 0;transform:translateY(2px) rotate(-135deg);transition:transform .2s}
+#info:not([open]) .chev::before{transform:translateY(-2px) rotate(45deg)}#info:not([open]) h1{margin:0}#info summary:focus-visible{outline:2px solid var(--acc);outline-offset:4px;border-radius:6px}
+@media(prefers-reduced-motion:reduce){.chev::before{transition:none}}
+details ul{margin:8px 0 2px;padding-left:18px}
+.lab{pointer-events:auto;cursor:pointer;background:rgba(255,255,255,.92);color:#14181f;border-radius:8px;padding:3px 8px;font:12.5px/1.3 Inter,sans-serif;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.18);white-space:nowrap}
+.lab:hover,.lab:focus-visible{box-shadow:0 0 0 2px #0f6e8c,0 2px 8px rgba(0,0,0,.25);outline:none}.lab.cmp{pointer-events:none}
+.lab b{display:block;font-weight:600;font-size:13px}
+.lab span{color:#555d69}
+.lab.ext{background:#0f6e8c;color:#fff}.lab.ext span{color:#d6eef6}
+.lab.cmp{background:#14181f;color:#fff;border-radius:50%;width:30px;height:30px;display:grid;place-items:center;padding:0}.lab.sm{padding:1px 6px}.lab.sm b{font-size:11.5px;font-weight:500}
+.layers{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;align-items:center;width:max-content;max-width:calc(100% - 28px);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 8px;backdrop-filter:blur(8px)}
+.layers[hidden]{display:none}.layers>i{font-style:normal;font-size:13px;color:var(--mute);padding:0 4px}
+.layers button{min-height:36px;padding:0 10px;font-size:13px;opacity:.5}.layers button.on{opacity:1;background:var(--btn);color:var(--ink);border-color:var(--acc)}
+.layers b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:0}
+#load{position:absolute;inset:0;display:grid;place-items:center;font:500 16px Inter,sans-serif;color:#14181f}
+.err{max-width:min(560px,calc(100% - 32px));background:#fff;color:#14181f;border-radius:14px;padding:18px 20px;line-height:1.5;box-shadow:0 4px 20px rgba(0,0,0,.15)}.err ol{margin:10px 0 0;padding-left:20px}.err code{background:#eef1f4;padding:1px 5px;border-radius:5px}
+@media(max-width:720px){.top{padding:10px 12px}h1{font-size:22px}#how{top:auto;bottom:150px}.bar{gap:6px}button{min-height:38px;padding:0 9px;font-size:13px}}
+.back{position:fixed;right:16px;top:64px;z-index:6;background:#5c1426;color:#fff;text-decoration:none;font:600 15px/1 Inter,system-ui,sans-serif;padding:12px 16px;border-radius:999px;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="app">
+  <div id="load">Loading 3D model…</div>
+  <canvas id="c"></canvas>
+  <div id="labels"></div>
+  <a class="back" href="index.html">← Back to the estate</a>
+<details class="top" id="info" open>
+    <summary><h1>Marriage hall complex</h1><span class="chev" aria-hidden="true"></span></summary>
+    <p>100′ × 300′ plot (30,000 sq ft), entered by the main gate at the east end of the front wall. Two-storey residential and puja block (36′6″ × 41′6″) with its main entrance on the East, joined behind to a single-storey 50′ × 100′ marriage hall whose east wall runs in line with the block. Click any label to fly to it, or double-click the model to zoom there. Drag to orbit, right-drag or two-finger drag (or arrow keys) to pan, scroll or pinch to zoom towards the pointer.</p>
+    <div class="facts">
+      <span><i class="sw" style="background:#5f8fa8"></i><b>Glass curtain wall</b> front + front 40% of east side</span>
+      <span><i class="sw" style="background:#3a3f46"></i><b>Main entrance</b> east side, front 20%</span>
+      <span><i class="sw" style="background:#f4f3ef;border:1px solid #bbb"></i><b>White</b> everywhere else</span>
+    </div>
+  </details>
+  <details id="how">
+    <summary>How the sketch was read</summary>
+    <ul>
+      <li>Right sketch = ground floor: puja/havan hall, guest room with attached toilet, two 12′×14′ rooms (no attached bath drawn), L.T., store and stair. Left sketch = first floor.</li>
+      <li>First floor: each 10′×10′ room has its own toilet + bath (one behind, one in front). The back strip between them and the store is open space continuing from the hall, with a toilet at the back.</li><li>Ground floor front-left is a 10′×16′ room with a glass front, entered from the hall through the L.T. passage (door on the left). The ground-floor front is one flush glass plane in line with the corner panes, with the columns behind it. There is no front veranda or front steps: the building is entered only from the east-side entrance.</li>
+      <li>Directions follow your description: the main-entrance side is East, so the hall's far end is North and its long wall opposite the entrance is West. The compass letters on the hand sketch differ.</li><li>Main entrance is on the East side in the front 20% of the depth, opening into a foyer at the foot of the stair. Behind it a plain wall covers the stair and the store.</li>
+      <li>East side glazing (front 40%) is on the first floor and parapet. On the ground floor that stretch is the entrance plus wall.</li>
+      <li>The back wall is shared with the 50′ × 100′ marriage hall. Its east wall runs in line with the block's, it is column-free and about 15′ high, the stage runs along the west wall, and its entrances are on the east wall, the first one right where the hall starts. Ground-floor back windows are dropped. First-floor back windows sit above the hall roof.</li>
+      <li>Site: main gate at the east end of the front wall (vehicle gate + walk-in gate). Along the east wall as you enter: guard room (5′), power room, surveillance room, with the DG set beside them. The road splits to the complex (and on past the hall to the tent ground) and west to the office, reception and owner’s suite in the south-west corner, which has 2 parking spaces. A pond sits between the office and the complex.</li>
+      <li>Front parking, worked out for the 30′ strip between the compound wall and the road, along the 100′ frontage. The 20′ vehicle-gate mouth and the walk-in path stay clear, which leaves 67′ west of the gate and 8′6″ east of the walk-in gate, so 9 stalls fit per row at 8′2″ wide.<br>
+        • Standard stalls (8′2″ × 16′5″) fit only 1 row in 30′: <b>9 cars</b>, with 13′7″ left as a footpath or drop-off lane.<br>
+        • Compact stalls (8′2″ × 14′9″) fit <b>2 rows</b> in 29′6″, parked nose-to-tail: <b>18 cars</b>. The back row is blocked by the front one, so it needs valet or marshalled parking on event days. This is what the model shows.<br>
+        • A proper 2-row layout with its own driving lane needs about 52′ (2 × 16′5″ + a 19′8″ lane), so 30′ cannot take it. With only 20′ of land, 1 row of 9 cars is the maximum.</li>
+      <li>North end: the single-storey kitchen complex sits in the north-west corner (main kitchen, store, wash area, staff toilet), with its glass front facing the pool deck. The 30′ × 20′ pool and its deck sit in front of it, with barbecue, outdoor showers, a chill zone with lounge sofas and a fire pit under a pergola, and a bar. The tent ground has moved forward to the open strip behind the marriage hall, where the drive ends.</li>
+      <li>11′ floor heights, 1′6″ plinth, hall height, driveway, parking and trees are assumptions.</li>
+      <li>Interior &amp; services view: RCC frame and hall trusses; water supply (sump, pump, overhead tanks, down-takes); drainage (soil/vent stacks, inspection chambers, septic tanks, rainwater recharge pits); electrical (incoming supply, main LT panel, riser, DBs, lighting, DG backup, earthing, lightning protection, rooftop solar); HVAC (hall ducted AC, room splits, exhaust fans); fire safety (fire tank and pump, wet riser with hose reels, hall sprinklers, extinguishers, smoke detectors, exit signs, assembly point). Plus accessible ramps and an accessible hall toilet.</li>
+      <li>These services are an indicative layout following NBC 2016 and common state bye-laws, not an engineered design. Sizes, routes and which items are mandatory depend on your state and local authority, and a licensed structural, MEP and fire engineer must design and certify them for approval.</li>
+    </ul>
+  </details>
+  <div class="dock">
+  <div class="layers" id="layers" hidden><i>Layers</i>
+    <button data-l="st" class="on"><b style="background:#8f8f8a"></b>Structure</button>
+    <button data-l="pl" class="on"><b style="background:#2f7fd6"></b>Water supply</button>
+    <button data-l="dr" class="on"><b style="background:#7a5230"></b>Drainage + rainwater</button>
+    <button data-l="el" class="on"><b style="background:#f2c230"></b>Electrical</button>
+    <button data-l="hv" class="on"><b style="background:#a9bcc8"></b>HVAC + ventilation</button>
+    <button data-l="fi" class="on"><b style="background:#d62f2f"></b>Fire safety</button>
+  </div>
+  <div class="bar">
+    <div class="grp" id="views"><i>View</i>
+      <button data-v="q" class="on">3/4</button><button data-v="front">Front</button><button data-v="ent">Entrance</button><button data-v="gate">Gate</button><button data-v="pool">Pool + kitchen</button><button data-v="rear">Rear</button><button data-v="plot">Whole plot</button>
+    </div>
+    <div class="grp" id="cuts"><i>Show</i>
+      <button data-c="all" class="on">Whole complex</button><button data-c="ff">First floor</button><button data-c="gf">Ground floor</button><button data-c="svc">Interior &amp; services</button>
+    </div>
+    <div class="grp"><button id="lab" class="on">Labels</button><button id="night">Night</button></div>
+  </div>
+  </div>
+</div>
+
+<script>
+addEventListener('error',e=>{const l=document.getElementById('load');if(!l)return;const m=e.message||'network error';
+if(/webgl/i.test(m))l.innerHTML='<div class="err"><b>Your browser has 3D graphics (WebGL) turned off, so the model can’t be drawn.</b><ol><li>Chrome: open <code>chrome://settings/system</code>, turn on “Use graphics acceleration when available”, then click Relaunch.</li><li>If Chrome shows “Relaunch to update”, relaunch it first.</li><li>Still blank? Open <code>chrome://gpu</code> and check that WebGL says “Hardware accelerated”, or try Safari.</li></ol></div>';
+else l.textContent='The 3D model could not load: '+m;});
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {CSS2DRenderer,CSS2DObject} from 'three/addons/renderers/CSS2DRenderer.js';
+{
+// Plan coordinates in feet. x: south(0) → north(36.5) across the block; z: back/west(0) → front/east(41.5).
+const W=36.5,D=41.5,P=1.5,C1=12,F2=12.75,C2=23.25,R=24,PAR=27,T=0.75,IT=0.4;
+const GN=D*0.6;          // north glazing starts here (front 40% of depth)
+const EN=D*0.8;          // main entrance: front 20% of depth on the north side
+const SC=20.5;           // stair core x30–36.5, z SC–EN ; store z14–SC ; foyer z EN–D
+const HX0=-13.5,HX1=36.5,HZ0=-100,HH=15;    // marriage hall 50' × 100' behind (z −100 → 0), east wall flush with the block
+const PX0=-38.5,PX1=61.5,PZ0=-179.25,PZ1=120.75; // plot 100' × 300', complex centred
+const OX=W/2,OZ=D/2;
+const V=(x,y,z)=>new THREE.Vector3(x-OX,y,z-OZ);
+
+const app=document.getElementById('app'),canvas=document.getElementById('c');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.outputColorSpace=THREE.SRGBColorSpace;
+const lr=new CSS2DRenderer({element:document.getElementById('labels')});
+
+const scene=new THREE.Scene();
+const envTex=new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),0.04).texture;
+scene.environment=envTex;
+function sky(a,b){const c=document.createElement('canvas');c.width=4;c.height=256;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,4,256);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
+const daySky=sky('#8fbbe2','#e6eef3'),nightSky=sky('#070d1a','#23304a');
+scene.background=daySky;scene.fog=new THREE.Fog(0xe6eef3,700,1800);
+
+const camera=new THREE.PerspectiveCamera(38,1,1,4000);
+const controls=new OrbitControls(camera,canvas);
+controls.enableDamping=true;controls.maxPolarAngle=Math.PI/2-0.04;controls.minDistance=8;controls.maxDistance=900;
+controls.zoomToCursor=true;controls.screenSpacePanning=true;controls.keyPanSpeed=25;controls.listenToKeyEvents(window);
+
+const hemi=new THREE.HemisphereLight(0xe3eeff,0xb5a88c,0.7);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xfff1dc,2.6);
+sun.target.position.copy(V(18,0,-30));sun.position.copy(V(18+130,190,-30+150));scene.add(sun,sun.target);
+sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);
+Object.assign(sun.shadow.camera,{left:-150,right:150,top:150,bottom:-150,near:20,far:600});
+sun.shadow.bias=-0.0004;sun.shadow.normalBias=0.08;
+
+// ---- materials
+const S=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.85,...o});
+function tiles(base,line,px,rx,ry){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,256,256);x.strokeStyle=line;x.lineWidth=px;x.strokeRect(0,0,256,256);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;t.repeat.set(rx,ry);return t}
+const mat={
+  white:S(0xf4f3ef),inner:S(0xfbfaf6),cornice:S(0xdcdad4),plinth:S(0xc9c4ba),
+  roof:S(0xbdb9b0,{roughness:.95}),soffit:S(0xf2f0ea),
+  glass:new THREE.MeshPhysicalMaterial({color:0x7fa6bd,metalness:.15,roughness:.04,transparent:true,opacity:.32,envMapIntensity:1.6,side:THREE.DoubleSide,depthWrite:false}),
+  rail:new THREE.MeshPhysicalMaterial({color:0xb8d3e0,roughness:.05,transparent:true,opacity:.25,side:THREE.DoubleSide,depthWrite:false}),
+  span:S(0x1f2e38,{metalness:.55,roughness:.18}),alum:S(0x474e57,{metalness:.7,roughness:.35}),
+  portal:S(0x3a3f46,{roughness:.55,metalness:.2}),win:S(0x2a3a46,{metalness:.5,roughness:.12}),
+  door:S(0x6b4a32,{roughness:.6}),stair:S(0xe3ddd0),
+  grass:S(0x8fad6b),earth:S(0xcfcab8),pave:S(0xb9b5ac),road:S(0x4f5257),stripe:S(0xf2f2f2),
+  trunk:S(0x6b4f39),leaf:S(0x5f8f48,{flatShading:true}),
+  floorIn:S(0xffffff,{roughness:.35,map:tiles('#ede6d8','#d3c9b6',3,W/2,D/2)}),
+  floorOut:S(0xffffff,{roughness:.7,map:tiles('#d8d1c4','#a89f90',4,15,10)}),
+  hallFloor:S(0xffffff,{roughness:.3,map:tiles('#efe9de','#d8cdb8',3,25,50)}),
+  maroon:S(0x7a1f2b,{roughness:.7}),gold:S(0xd4a53c,{metalness:.8,roughness:.3}),
+  carpet:S(0xa3222f,{roughness:.95}),cloth:S(0xfaf7f0),marigold:S(0xf29a1f,{flatShading:true}),
+  stageTop:S(0x8a5a3b,{roughness:.5}),truss:S(0x5b616a,{metalness:.6,roughness:.4}),
+  bulb:new THREE.MeshBasicMaterial({color:0x8a7a5a}),
+  pipeW:S(0x2f7fd6,{roughness:.4,metalness:.2}),pipeD:S(0x7a5230,{roughness:.6}),rain:S(0x3aa35a,{roughness:.5}),
+  elec:S(0xf2c230,{roughness:.5}),duct:S(0xa9bcc8,{metalness:.6,roughness:.35}),fire:S(0xd62f2f,{roughness:.45}),
+  conc:S(0x8f8f8a,{roughness:.9}),steel:S(0x5b616a,{metalness:.6,roughness:.4}),copper:S(0xb87333,{metalness:.8,roughness:.3}),
+  pv:S(0x1f3557,{metalness:.6,roughness:.25}),tankM:S(0x2b2b2b,{roughness:.6}),panelM:S(0x6b7280,{metalness:.4,roughness:.5}),dg:S(0x2f5d3a,{roughness:.5}),
+  exitM:new THREE.MeshBasicMaterial({color:0x22c55e}),lightM:new THREE.MeshBasicMaterial({color:0xfff3c4}),
+  waterT:new THREE.MeshStandardMaterial({color:0x2f7fd6,transparent:true,opacity:.45,depthWrite:false}),
+  fireT:new THREE.MeshStandardMaterial({color:0xd62f2f,transparent:true,opacity:.45,depthWrite:false}),
+  sewT:new THREE.MeshStandardMaterial({color:0x7a5230,transparent:true,opacity:.5,depthWrite:false}),
+  water:S(0x3f86b8,{roughness:.08,metalness:.3}),tentM:S(0xfbf7ee,{roughness:.9}),
+  deck:S(0xa0785a,{roughness:.8}),pool:S(0x37a9d8,{roughness:.05,metalness:.15}),sofa:S(0xd9d2c4,{roughness:.95}),wood:S(0x5a3d2b,{roughness:.6}),
+  rainT:new THREE.MeshStandardMaterial({color:0x3aa35a,transparent:true,opacity:.5,depthWrite:false})
+};
+
+const gG=new THREE.Group(),gF=new THREE.Group(),gR=new THREE.Group(),gH=new THREE.Group(),gHR=new THREE.Group(),site=new THREE.Group(),deco=new THREE.Group();
+scene.add(gG,gF,gR,gH,gHR,site,deco);
+
+function box(g,x0,x1,y0,y1,z0,z1,m,cast=true){
+  const o=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),m);
+  o.position.set((x0+x1)/2-OX,(y0+y1)/2,(z0+z1)/2-OZ);o.castShadow=cast;o.receiveShadow=true;g.add(o);return o;
+}
+function piece(g,ax,f,p,q,b,c,m,th,cast=true){if(q-p<.01||c-b<.01)return;return ax==='x'?box(g,p,q,b,c,f-th/2,f+th/2,m,cast):box(g,f-th/2,f+th/2,b,c,p,q,m,cast)}
+// wall along an axis ('x' runs along x at z=f; 'z' runs along z at x=f). Gaps are door openings with a lintel at `head`.
+function wall(g,ax,f,a0,a1,y0,y1,t,m,gaps=[],head=7.5,leaf){
+  let s=a0;
+  for(const[p,q]of gaps){piece(g,ax,f,s,p,y0,y1,m,t);piece(g,ax,f,p,q,y0+head,y1,m,t);if(leaf)piece(g,ax,f,p,q,y0,y0+head,leaf,.25);s=q}
+  piece(g,ax,f,s,a1,y0,y1,m,t);
+}
+// corporate curtain wall: glass ('v') or opaque spandrel ('s') with an aluminium grid
+function curtain(g,ax,f,a0,a1,y0,y1,type='v',door){
+  const len=a1-a0;
+  piece(g,ax,f,a0,a1,y0,y1,type==='v'?mat.glass:mat.span,type==='v'?.08:.3,false);
+  const n=Math.max(1,Math.round(len/4.6)),st=len/n;
+  for(let i=0;i<=n;i++){const p=a0+i*st;piece(g,ax,f,p-.11,p+.11,y0,y1,mat.alum,.45)}
+  const hs=[y0,y1];if(type==='v'&&y1-y0>8)hs.push(y0+(door?8.5:7.5));
+  for(const h of hs)piece(g,ax,f,a0,a1,h-.1,h+.1,mat.alum,.45);
+  if(door){const[p,q]=door,m=(p+q)/2;
+    for(const e of[p,q])piece(g,ax,f,e-.18,e+.18,y0,y0+8.5,mat.alum,.6);
+    piece(g,ax,f,m-.05,m+.05,y0,y0+8.5,mat.alum,.5);
+    for(const e of[m-.6,m+.4])piece(g,ax,f,e,e+.2,y0+2.6,y0+5.6,mat.gold,.8);
+  }
+}
+// punched window in a white wall
+function win(g,ax,f,c,w,y0,h){piece(g,ax,f,c-w/2-.25,c+w/2+.25,y0-.25,y0+h+.25,mat.alum,T+.1,false);piece(g,ax,f,c-w/2,c+w/2,y0,y0+h,mat.win,T+.2,false);piece(g,ax,f,c-.06,c+.06,y0,y0+h,mat.alum,T+.24,false)}
+// dog-leg stair in the core x30–36.5, z SC–EN: first flight rises from the foyer towards the back
+function stair(g,y0,y1){
+  const hr=(y1-y0)/18,a=EN-.2,b=SC+3.4,run=(a-b)/9;
+  for(let k=0;k<9;k++){const top=y0+(k+1)*hr,z1=a-k*run;box(g,33.3,36.1,Math.max(y0,top-1.2),top,z1-run,z1,mat.stair)}
+  box(g,30.4,36.1,y0+9*hr-1,y0+9*hr,SC+.2,b,mat.stair);
+  for(let k=0;k<9;k++){const top=y0+(10+k)*hr,z0=b+k*run;box(g,30.4,33.2,Math.max(y0,top-1.2),top,z0,z0+run,mat.stair)}
+  box(g,33.15,33.35,y0,y1-1,b,a,mat.cornice);
+}
+function slab(g,y0,y1,m,top){ // full floor plate minus the stair core
+  for(const[a,b,c,d]of[[0,W,0,SC],[0,30,SC,D],[30,W,EN,D]]){box(g,a,b,y0,y1,c,d,m);if(top)box(g,a,b,y1,y1+.02,c,d,top,false)}
+}
+const UP=new THREE.Vector3(0,1,0);
+function seg(g,a,b,r,m){const A=V(...a),B=V(...b),d=B.clone().sub(A),L=d.length();if(L<.01)return;
+  const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,L,8),m);o.position.copy(A).add(B).multiplyScalar(.5);o.quaternion.setFromUnitVectors(UP,d.normalize());g.add(o);return o}
+function run(g,pts,r,m){for(let i=1;i<pts.length;i++)seg(g,pts[i-1],pts[i],r,m)}
+function cyl(g,x,y0,y1,z,r,m,n=16){const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,y1-y0,n),m);o.position.copy(V(x,(y0+y1)/2,z));g.add(o);return o}
+// accessible ramp, sloping from yt at zt down to ground at zb (1:12), with handrails
+function ramp(g,x0,x1,zt,zb,yt){const L=Math.hypot(zt-zb,yt),a=Math.atan2(yt,zt-zb);
+  const sl=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,.35,L),mat.plinth);sl.position.copy(V((x0+x1)/2,yt/2,(zt+zb)/2));sl.rotation.x=-a;sl.castShadow=sl.receiveShadow=true;g.add(sl);
+  for(const x of[x0+.1,x1-.1]){const r=new THREE.Mesh(new THREE.BoxGeometry(.12,.12,L),mat.alum);r.position.copy(V(x,yt/2+3,(zt+zb)/2));r.rotation.x=-a;g.add(r);
+    for(const[z,y]of[[zt,yt],[(zt+zb)/2,yt/2],[zb,0]])seg(g,[x,y,z],[x,y+3,z],.07,mat.alum)}}
+function sign(g,text,w,h,x,y,z,ry,bg,fg){const c=document.createElement('canvas');c.width=512;c.height=Math.round(512*h/w);const k=c.getContext('2d');k.fillStyle=bg;k.fillRect(0,0,c.width,c.height);
+  k.fillStyle=fg;k.font='600 '+Math.round(c.height*.58)+'px "Inter Tight", Inter, sans-serif';k.textAlign='center';k.textBaseline='middle';k.fillText(text,256,c.height*.53);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:t,roughness:.6}));m.position.copy(V(x,y,z));m.rotation.y=ry;g.add(m);return m}
+function bulbs(grp,pts){const im=new THREE.InstancedMesh(new THREE.SphereGeometry(.13,8,6),mat.bulb,pts.length),m=new THREE.Matrix4();
+  pts.forEach((p,i)=>{m.makeTranslation(p[0]-OX,p[1],p[2]-OZ);im.setMatrixAt(i,m)});grp.add(im)}
+
+// ================= GROUND FLOOR =================
+box(gG,0,W,0,P,0,D,mat.plinth);
+box(gG,0,W,P,P+.02,0,D,mat.floorIn,false);
+wall(gG,'x',0,0,W,P,C1,T,mat.white);           // back wall, shared with the marriage hall
+wall(gG,'z',0,0,D,P,C1,T,mat.white);           // south wall, full depth
+wall(gG,'x',25,0,10,P,C1,IT,mat.inner,[[3.5,6.3]]); // door from the L.T. passage into the front room
+wall(gG,'z',10,25,D,P,C1,IT,mat.inner);         // front room | hall
+curtain(gG,'x',D,0,W,P,11.5);                   // one flush glass plane across the whole front; columns stand behind it
+wall(gG,'z',W,0,EN,P,C1,T,mat.white);          // north: plain wall over store + stair
+for(const x of[.1,9.4,19.4])box(gG,x,x+1.2,P,C1,D-1.3,D-.1,mat.white);
+// MAIN ENTRANCE — north side, front 20% of the depth: chunky portal, glass doors, steps
+curtain(gG,'z',W,EN,D,P,11.5,'v',[EN+1.4,D-1.4]);
+box(gG,W,W+5.5,P,P+.05,EN-1.2,D+1,mat.floorOut,false);
+box(gG,W,W+5.5,0,P,EN-1.2,D+1,mat.plinth);
+box(gG,W+5.5,W+6.5,0,1,EN+1.3,D+1,mat.plinth);box(gG,W+6.5,W+7.5,0,.5,EN+1.3,D+1,mat.plinth);
+box(gG,W+5.5,W+9.9,0,P,EN-1.2,EN+1.3,mat.plinth);ramp(gG,W+5.9,W+9.9,EN-1.2,EN-1.2-12*P,P); // accessible ramp 1:12
+box(gG,W+.05,W+5.8,0,16.5,EN-2.6,EN-1,mat.portal);
+box(gG,W+.05,W+5.8,0,16.5,D+.2,D+1.8,mat.portal);
+box(gG,W+.05,W+6.2,14,16.5,EN-2.6,D+1.8,mat.portal);
+{const c=document.createElement('canvas');c.width=512;c.height=96;const x=c.getContext('2d');x.fillStyle='#3a3f46';x.fillRect(0,0,512,96);x.fillStyle='#e7c46a';x.font='600 56px "Inter Tight", Inter, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('Entrance',256,50);
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(8.5,1.6),new THREE.MeshStandardMaterial({map:t,roughness:.6}));
+ m.position.copy(V(W+6.22,15.25,(EN+D)/2));m.rotation.y=Math.PI/2;gG.add(m)}
+// interior partitions
+wall(gG,'x',14,0,W,P,C1,IT,mat.inner,[[6,8.8],[19.5,22.5],[24.5,27.5]]);
+wall(gG,'z',10.5,0,14,P,C1,IT,mat.inner);wall(gG,'z',23.5,0,14,P,C1,IT,mat.inner);
+wall(gG,'x',4,0,5.5,P,C1,IT,mat.inner,[[1.5,4]]);wall(gG,'z',5.5,0,4,P,C1,IT,mat.inner); // guest room's attached toilet
+wall(gG,'x',17,0,10,P,C1,IT,mat.inner,[[6,8.8]]); // L.T. is a passage open to the hall, leading to the front room
+wall(gG,'z',30,14,EN,P,C1,IT,mat.inner,[[16,19]]);wall(gG,'x',SC,30,W,P,C1,IT,mat.inner);  // store + stair
+stair(gG,P,F2);
+win(gG,'z',0,9,4,P+3,4.5);win(gG,'z',0,21,2,P+5.5,2);
+win(gG,'z',W,7,5,P+3,4.5);win(gG,'z',W,17.2,2,P+5.5,2);
+box(gG,-.45,0,C1,F2,0,D,mat.cornice);box(gG,W,W+.45,C1,F2,0,GN,mat.cornice);
+
+// ================= FIRST FLOOR =================
+slab(gF,C1,F2,mat.soffit,mat.floorIn);
+wall(gF,'x',0,0,W,F2,C2,T,mat.white);wall(gF,'z',0,0,D,F2,C2,T,mat.white);wall(gF,'z',W,0,GN,F2,C2,T,mat.white);
+curtain(gF,'x',D,0,W,11.5,13.25,'s');curtain(gF,'z',W,GN,D,11.5,13.25,'s');
+curtain(gF,'x',D,0,W,13.25,C2);curtain(gF,'z',W,GN,D,13.25,C2);
+// left column: T+B / room 10×10 / corridor / room 10×10 / T+B / lounge
+wall(gF,'x',5,0,10.5,F2,C2,IT,mat.inner,[[1.4,3.8],[6.7,9.1]]);wall(gF,'z',5.25,0,5,F2,C2,IT,mat.inner);
+wall(gF,'x',15,0,10.5,F2,C2,IT,mat.inner,[[3,5.8]]);
+wall(gF,'x',18,0,10.5,F2,C2,IT,mat.inner,[[3,5.8]]);
+wall(gF,'x',28,0,10.5,F2,C2,IT,mat.inner,[[1.4,3.8],[6.7,9.1]]);wall(gF,'z',5.25,28,33,F2,C2,IT,mat.inner);
+wall(gF,'x',33,0,10.5,F2,C2,IT,mat.inner);
+wall(gF,'z',10.5,0,15,F2,C2,IT,mat.inner);wall(gF,'z',10.5,18,33,F2,C2,IT,mat.inner);
+// open area between the left rooms and the store, with a toilet at the back
+wall(gF,'x',14,30,W,F2,C2,IT,mat.inner); // back strip x10.5–30 is open, continuing the hall
+wall(gF,'z',16,0,5,F2,C2,IT,mat.inner);wall(gF,'z',21.5,0,5,F2,C2,IT,mat.inner);wall(gF,'x',5,16,21.5,F2,C2,IT,mat.inner,[[17.4,19.8]]);
+wall(gF,'z',30,14,SC,F2,C2,IT,mat.inner,[[16,19]]);wall(gF,'x',SC,30,W,F2,C2,IT,mat.inner);
+box(gF,29.95,30.05,F2,F2+3.5,SC,EN,mat.rail,false);box(gF,29.9,30.1,F2+3.4,F2+3.6,SC,EN,mat.alum);
+box(gF,33.3,36.2,F2,F2+3.5,EN-.05,EN+.05,mat.rail,false);box(gF,33.3,36.2,F2+3.4,F2+3.6,EN-.1,EN+.1,mat.alum);
+stair(gF,F2,R);
+// back windows sit above the marriage-hall roof
+for(const[x,w]of[[2.6,2],[7.9,2],[13.2,3.5],[18.75,2],[30,5]])win(gF,'x',0,x,w,F2+5.2,w>2?3.6:2);
+win(gF,'z',0,10,5,F2+3,4.5);win(gF,'z',0,23,5,F2+3,4.5);win(gF,'z',0,30.5,2,F2+5.5,2);win(gF,'z',0,37.2,6,F2+1.5,7);
+win(gF,'z',W,7,5,F2+3,4.5);win(gF,'z',W,17.2,2,F2+5.5,2);
+box(gF,-.45,0,C2,R,0,D,mat.cornice);box(gF,W,W+.45,C2,R,0,GN,mat.cornice);box(gF,-.45,W+.45,C2,R,-.45,0,mat.cornice);
+
+// ================= ROOF / TERRACE =================
+slab(gR,C2,R,mat.soffit,mat.roof);
+wall(gR,'x',0,0,W,C2,PAR,T,mat.white);wall(gR,'z',0,0,D,C2,PAR,T,mat.white);wall(gR,'z',W,0,GN,C2,PAR,T,mat.white);
+box(gR,-.5,W+.5,PAR,PAR+.3,-.5,.4,mat.cornice);box(gR,-.5,.4,PAR,PAR+.3,0,D,mat.cornice);box(gR,W-.4,W+.5,PAR,PAR+.3,0,GN,mat.cornice);
+curtain(gR,'x',D,0,W,C2,PAR,'s');curtain(gR,'z',W,GN,D,C2,PAR,'s');
+// stair room on the terrace
+wall(gR,'z',30,SC,EN,R,32,T,mat.white);wall(gR,'x',SC,30,35.6,R,32,T,mat.white);wall(gR,'z',35.6,SC,EN,R,32,T,mat.white);
+wall(gR,'x',EN,30,35.6,R,32,T,mat.white,[[30.6,34]],7.5,mat.door);
+box(gR,29.2,36.4,32,32.6,SC-.8,EN+1.2,mat.white);
+for(const z of[24.5,29]){const t=cyl(gR,33.25,32.6,36.6,z,2,mat.tankM);t.userData.keep=1}
+for(const x of[3,7,11,15,19,23]){const u=box(gR,x-1.2,x+1.2,R,R+2.2,1.2,2.4,mat.cloth);u.userData.keep=1}
+{const top=[],low=[];
+ for(let x=0;x<=W;x+=.9)top.push([x,PAR+.45,D+.3]);for(let z=GN;z<=D;z+=.9)top.push([W+.3,PAR+.45,z]);
+ for(let x=0;x<=30;x+=.9)low.push([x,11.85,D+.3]);for(let z=EN-2.4;z<=D+1.6;z+=.9)low.push([W+6.35,13.8,z]);
+ bulbs(gR,top);bulbs(gG,low);}
+
+// ================= MARRIAGE HALL (behind, shared wall) =================
+// Its east wall (x = 36.5) runs in line with the block's east wall. Stage on the west long wall.
+const HC=(HX0+HX1)/2,SZ0=-70,SZ1=-28,SZM=(SZ0+SZ1)/2,sx=HX0+.5,sd=16;
+box(gH,HX0,HX1,0,P,HZ0,0,mat.plinth);box(gH,HX0,HX1,P,P+.02,HZ0,-.4,mat.hallFloor,false);
+wall(gH,'z',HX0,HZ0,0,P,HH,1,mat.white);                                   // west wall, stage side
+wall(gH,'z',HX1,HZ0,0,P,HH,1,mat.white,[[-70,-62],[-10,-2]],9,mat.door);   // east wall: entrances, first one right where the hall starts
+wall(gH,'x',HZ0,HX0,HX1,P,HH,1,mat.white);                                 // north end
+wall(gH,'x',0,HX0,0,P,HH,1,mat.white,[[-9.5,-5.5]],8,mat.door);            // short south stretch beside the block
+box(gH,0,W,C1,HH,-.5,0,mat.white);
+for(const z of[-92,-82,-18,-9])win(gH,'z',HX0,z,4,P+4,7);
+for(const z of[-92,-82,-52,-44,-34,-22])win(gH,'z',HX1,z,4,P+4,7);
+for(const x of[-2,25])win(gH,'x',HZ0,x,4,P+4,7);
+for(const z of[-6,-66])box(gH,HX1,HX1+4.5,P+9.5,P+10,z-6,z+6,mat.white); // door canopies
+// entrance landings, steps and ramps on the east side
+box(gH,HX1,HX1+4.5,0,P,-11,-1,mat.plinth);box(gH,HX1+4.5,HX1+5.5,0,1,-11,-1,mat.plinth);box(gH,HX1+5.5,HX1+6.5,0,.5,-11,-1,mat.plinth);ramp(gH,HX1+.5,HX1+4.5,-11,-11-12*P,P);
+box(gH,HX1,HX1+4,0,P,-71,-61,mat.plinth);box(gH,HX1+4,HX1+5,0,1,-71,-61,mat.plinth);box(gH,HX1+5,HX1+6,0,.5,-71,-61,mat.plinth);
+sign(gH,'Marriage hall',12,1.8,HX1+.56,P+11.6,-6,Math.PI/2,'#7a1f2b','#e7c46a');
+// toilet block at the north end: gents, ladies, accessible
+wall(gH,'x',-88,12,HX1,P,10,IT,mat.inner,[[14.5,17.5],[22.5,25.5],[30.5,34]]);
+for(const x of[12,20.5,28.5])wall(gH,'z',x,HZ0,-88,P,10,IT,mat.inner);
+// stage along the west wall, spanning the stretch between the old door positions
+box(gH,sx,sx+sd,P,P+3.5,SZ0,SZ1,mat.white);box(gH,sx,sx+sd,P+3.5,P+3.6,SZ0,SZ1,mat.stageTop,false);
+box(gH,sx+sd,sx+sd+.3,P+3.2,P+3.6,SZ0,SZ1,mat.gold);
+for(let k=0;k<4;k++)box(gH,sx+sd+k*1.1,sx+sd+1.1+k*1.1,P,P+3.5-k*.875,SZM-5,SZM+5,mat.white);
+box(gH,sx,sx+.7,P+3.6,HH-.5,SZ0+1,SZ1-1,mat.maroon);box(gH,sx+.7,sx+.85,P+4,HH-1.2,SZ0+4,SZ1-4,mat.gold);box(gH,sx+.85,sx+.95,P+4.4,HH-1.6,SZ0+4.4,SZ1-4.4,mat.maroon);
+{const a=new THREE.Mesh(new THREE.TorusGeometry(8,.45,10,48,Math.PI),mat.gold);a.rotation.y=Math.PI/2;a.position.copy(V(sx+5.5,P+3.6,SZM));a.castShadow=true;gH.add(a);
+ for(const z of[SZM-9.5,SZM+8])box(gH,sx+7.5,sx+9.5,P+3.6,P+6.5,z,z+1.5,mat.maroon);box(gH,sx+6.5,sx+9,P+3.6,P+6,SZM-2.75,SZM+2.75,mat.maroon);
+ const fl=new THREE.IcosahedronGeometry(.9,0);for(let z=SZ0+.6;z<=SZ1-.5;z+=2.3){const f=new THREE.Mesh(fl,mat.marigold);f.position.copy(V(sx+sd-.7,P+4.3,z));gH.add(f)}}
+// aisle carpet, guest tables, chandeliers
+box(gH,sx+sd+4.4,HX1-2,P+.02,P+.08,SZM-2,SZM+2,mat.carpet,false);
+{const tg=new THREE.CylinderGeometry(2.6,2.6,2.6,20);for(const x of[12,21,30])for(const z of[-82,-72,-60,-38,-26,-15]){const t=new THREE.Mesh(tg,mat.cloth);t.position.copy(V(x,P+1.3,z));t.castShadow=true;gH.add(t)}}
+const chand=new THREE.IcosahedronGeometry(1.1,1);
+for(const z of[-20,-49,-80]){const c=new THREE.Mesh(chand,mat.bulb);c.position.copy(V(21.5,HH-2.5,z));gH.add(c);box(gH,21.45,21.55,HH-1.5,HH,z-.05,z+.05,mat.gold,false)}
+// roof (hidden in the ground-floor cut so the column-free span shows)
+box(gHR,HX0-.5,HX1+.5,HH,HH+.7,HZ0-.5,-.2,mat.soffit);box(gHR,HX0,HX1,HH+.7,HH+.75,HZ0,-.5,mat.roof,false);
+wall(gHR,'z',HX0,HZ0,0,HH+.7,HH+2.5,.8,mat.white);wall(gHR,'z',HX1,HZ0,0,HH+.7,HH+2.5,.8,mat.white);wall(gHR,'x',HZ0,HX0,HX1,HH+.7,HH+2.5,.8,mat.white);
+box(gHR,HX0-.6,HX1+.6,HH+2.5,HH+2.8,HZ0-.6,HZ0+.4,mat.cornice);box(gHR,HX0-.6,HX0+.4,HH+2.5,HH+2.8,HZ0,0,mat.cornice);box(gHR,HX1-.4,HX1+.6,HH+2.5,HH+2.8,HZ0,0,mat.cornice);
+// rooftop solar PV and package AC units (kept solid in the interior view)
+for(let k=0;k<7;k++){const p=new THREE.Mesh(new THREE.BoxGeometry(32,.15,6),mat.pv);p.position.copy(V(5,HH+2,-93+k*12.5));p.rotation.x=.26;p.castShadow=true;p.userData.keep=1;gHR.add(p)}
+for(const z of[-35,-60,-80]){const u=box(gHR,26,32,HH+.75,HH+4.5,z-2.5,z+2.5,mat.cloth);u.userData.keep=1;const f=cyl(gHR,29,HH+4.5,HH+4.6,z,1.6,mat.alum);f.userData.keep=1}
+{const t=cyl(gHR,30,HH+.75,HH+4.75,-95,2,mat.tankM);t.userData.keep=1}
+
+// ================= SITE: 100' × 300' plot =================
+const plane=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000),mat.earth);plane.rotation.x=-Math.PI/2;plane.position.y=-.05;plane.receiveShadow=true;site.add(plane);
+box(site,PX0,PX1,0,.02,PZ0,PZ1,mat.grass,false);
+box(site,28.5,48.5,0,.06,62,PZ1,mat.pave,false);             // road in from the main gate (east end of the front wall)
+box(site,-6,28.5,0,.06,100,112,mat.pave,false);              // branch west to the reception
+box(site,-6,8,0,.07,94,118,mat.pave,false);for(const z of[94.2,106,117.8])box(site,-6,8,.07,.1,z-.2,z+.2,mat.stripe,false); // 2-car reception parking
+box(site,-6,58,0,.06,44.5,62,mat.pave,false);                 // forecourt
+box(site,43.5,58,0,.06,-128,44.5,mat.pave,false);            // east drive past the entrance and hall doors to the tent ground
+// open car parking on the 30' strip between the compound wall and the road:
+// 2 rows of 90° stalls, 8'2" × 14'9" each (tandem, so the back row is valet / event-marshalled), gate mouth and walk-in path kept clear
+const PK=PZ1+.7,PKD=29.5,SW=8.2,PKA=[...Array(8)].map((_,i)=>PX0+i*SW),PKB=[53.3];
+box(site,PX0-.7,PX1+.7,0,.05,PK,PK+30,mat.pave,false);box(site,-300,400,0,.04,PK+30,PK+62,mat.road,false);
+for(const x0 of[...PKA,...PKB]){for(const x of[x0,x0+SW])box(site,x-.12,x+.12,.05,.08,PK,PK+PKD,mat.stripe,false);box(site,x0,x0+SW,.05,.08,PK+PKD/2-.12,PK+PKD/2+.12,mat.stripe,false)}
+const cw=(x0,x1,z0,z1)=>{box(site,x0,x1,0,6,z0,z1,mat.white);box(site,x0-.15,x1+.15,6,6.35,z0-.15,z1+.15,mat.cornice)};
+cw(PX0-.7,PX0,PZ0-.7,PZ1+.7);cw(PX1,PX1+.7,PZ0-.7,PZ1+.7);cw(PX0-.7,PX1+.7,PZ0-.7,PZ0);cw(PX0-.7,27,PZ1,PZ1+.7);cw(53,PX1+.7,PZ1,PZ1+.7);
+// main gate at the east end: big vehicle gate (20') + walk-in wicket (3'6"), then the guard room
+for(const[a,b]of[[27,28.5],[48.5,49.5],[53,53.5]])box(site,a,b,0,10,PZ1-.6,PZ1+1.3,mat.portal);
+box(site,27,53.5,9.4,11,PZ1-.6,PZ1+1.3,mat.portal);
+sign(site,'Welcome',10,1.3,38.5,10.2,PZ1+1.32,0,'#3a3f46','#e7c46a');
+function leaf(hx,dir,w,ang){const g=new THREE.Group();g.position.copy(V(hx,0,PZ1));g.rotation.y=ang;
+  for(const[y,h]of[[.4,.35],[3.4,.3],[6.4,.35]]){const r=new THREE.Mesh(new THREE.BoxGeometry(w,h,.25),mat.alum);r.position.set(dir*w/2,y,0);r.castShadow=true;g.add(r)}
+  for(let i=.4;i<w;i+=.8){const b=new THREE.Mesh(new THREE.BoxGeometry(.12,6.2,.12),mat.alum);b.position.set(dir*i,3.5,0);g.add(b)}site.add(g)}
+leaf(28.5,1,10,1.15);leaf(48.5,-1,10,-1.15);leaf(49.5,1,3.5,0);
+const tg=[new THREE.CylinderGeometry(.45,.7,8,8),new THREE.IcosahedronGeometry(5.5,1)];
+function tree(x,z,s){const t=new THREE.Mesh(tg[0],mat.trunk);t.scale.setScalar(s);t.position.copy(V(x,4*s,z));t.castShadow=true;deco.add(t);
+  const c=new THREE.Mesh(tg[1],mat.leaf);c.scale.set(s,s*.85,s);c.position.copy(V(x,10.5*s,z));c.castShadow=true;deco.add(c)}
+for(let z=PZ0+12;z<PZ1-8;z+=24){if(z<86&&z>-128)tree(PX0+7,z,.95);if(z>62&&z<84)tree(PX1-6,z,.95)}
+for(const z of[-140,-158,-172])tree(PX1-7,z,.95);
+for(const[x,z]of[[-2,86],[-32,64],[18,88],[-33,40]])tree(x,z,.8);
+// cars in the parking bays
+function car(x,z,c,ry=0){const g=new THREE.Group(),m=S(c,{metalness:.5,roughness:.35});
+  const b=new THREE.Mesh(new THREE.BoxGeometry(14,2.4,6),m);b.position.y=2;const t=new THREE.Mesh(new THREE.BoxGeometry(7.5,1.9,5.4),mat.win);t.position.set(-.8,4.1,0);
+  g.add(b,t);const wg=new THREE.CylinderGeometry(1.1,1.1,.6,14);for(const[a,d]of[[-4.5,3],[4.5,3],[-4.5,-3],[4.5,-3]]){const w=new THREE.Mesh(wg,mat.road);w.rotation.x=Math.PI/2;w.position.set(a,1.1,d);g.add(w)}
+  g.traverse(o=>{o.castShadow=true});g.position.copy(V(x,0,z));g.rotation.y=ry;deco.add(g)}
+[[1,100,0xb22d2d],[1,112,0xe8e8e8]].forEach(a=>car(...a));
+{const cc=[0xb22d2d,0xe8e8e8,0x2b3f63,0x333333,0xc9c3b6,0x6b7c8f,0x8a1c1c,0xf2f2f2];let k=0;
+ for(const[i,r]of[[0,0],[1,0],[3,0],[4,0],[6,0],[0,1],[2,1],[3,1],[5,1],[7,1]])car(PKA[i]+SW/2,PK+PKD*(r?.75:.25),cc[k++%cc.length],Math.PI/2);
+ car(PKB[0]+SW/2,PK+PKD*.25,0x2b3f63,Math.PI/2);}
+
+// ================= GATEHOUSE, OFFICE, POND, TENT GROUND =================
+// along the east boundary wall, right of the gate as you enter: guard room (5'), power room, surveillance room
+{const x0=53.5,x1=PX1,h=10;
+ box(gH,x0,x1,0,.6,95.75,PZ1,mat.plinth);
+ wall(gH,'z',x0,95.75,PZ1,.6,h,.6,mat.white,[[98.5,101.5],[108.5,111.5],[116.6,119.6]],7,mat.door);
+ wall(gH,'x',95.75,x0,x1,.6,h,.6,mat.white);for(const z of[105.75,115.75])wall(gH,'x',z,x0,x1,.6,h,IT,mat.inner);
+ win(gH,'x',PZ1,57.5,3,3.5,3);win(gH,'z',x0,103.5,2.5,4,3);
+ box(gHR,x0-.5,x1,h,h+.5,95.25,PZ1,mat.white);
+ const dg=box(gH,53.5,61.5,0,5.5,86,94,mat.dg);dg.userData.keep=1;}
+// office + reception + owner's suite in the front-left (south-west) corner, glass entrance facing the parking
+{const x0=-36,x1=-8,z0=92,z1=118,h=12,p=.6;
+ box(gH,x0,x1,0,p,z0,z1,mat.plinth);box(gH,x0,x1,p,p+.02,z0,z1,mat.floorIn,false);
+ wall(gH,'x',z0,x0,x1,p,h,T,mat.white);wall(gH,'x',z1,x0,x1,p,h,T,mat.white);wall(gH,'z',x0,z0,z1,p,h,T,mat.white);
+ curtain(gH,'z',x1,z0,z1,p,h-.6,'v',[102.4,107.6]);box(gH,x1-.4,x1+.4,h-.6,h,z0,z1,mat.span);
+ wall(gH,'z',-18,z0,z1,p,h,IT,mat.inner,[[103.5,106.5]]);wall(gH,'z',-27,z0,z1,p,h,IT,mat.inner,[[103.5,106.5]]);wall(gH,'x',110,x0,-27,p,h,IT,mat.inner,[[-33,-30.5]]);
+ for(const x of[-31.5,-22.5,-13])win(gH,'x',z0,x,4,p+3,4.5);win(gH,'x',z1,-31.5,2,p+6,2);
+ box(gH,x1,x1+1.4,0,.3,101,109,mat.plinth);box(gH,x1,x1+5,h-1.6,h-1.2,100,110,mat.white);
+ box(gHR,x0-.5,x1+.5,h,h+.6,z0-.5,z1+.5,mat.white);box(gHR,x0-.6,x1+.6,h+.6,h+.9,z0-.6,z1+.6,mat.cornice);}
+// pond between the complex and the office
+{const e=new THREE.Mesh(new THREE.CylinderGeometry(1,1,.5,48),mat.plinth);e.scale.set(10,1,13.2);e.position.copy(V(-17,.2,66));e.receiveShadow=true;site.add(e);
+ const w=new THREE.Mesh(new THREE.CylinderGeometry(1,1,.5,48),mat.water);w.scale.set(9,1,12);w.position.copy(V(-17,.28,66));site.add(w);
+ const rg=new THREE.IcosahedronGeometry(1,0);for(const[x,z,r]of[[-26.5,60,1.2],[-25,73,.9],[-8,58,1],[-9,75,1.3],[-17,79,.8]]){const k=new THREE.Mesh(rg,mat.plinth);k.scale.setScalar(r);k.position.copy(V(x,.4,z));k.castShadow=true;site.add(k)}}
+// tent ground beyond the marriage hall, reached by the east drive
+function tent(x0,x1,z0,z1){box(deco,x0,x1,0,9,z0,z1,mat.tentM);const r=new THREE.Mesh(new THREE.ConeGeometry(Math.SQRT1_2,1,4),mat.tentM);r.rotation.y=Math.PI/4;r.scale.set(x1-x0,5,z1-z0);r.position.copy(V((x0+x1)/2,11.5,(z0+z1)/2));r.castShadow=true;deco.add(r)}
+tent(-30,16,-125,-106);tent(21,40,-124,-108);
+// kitchen complex: single storey in the north-west corner, its glass front facing the pool
+{const x0=-37.8,x1=-9.8,z0=-178.5,z1=-150.5,h=11,p=.6;
+ box(gH,x0,x1,0,p,z0,z1,mat.plinth);box(gH,x0,x1,p,p+.02,z0,z1,mat.floorIn,false);
+ wall(gH,'x',z0,x0,x1,p,h,T,mat.white);wall(gH,'z',x0,z0,z1,p,h,T,mat.white);
+ wall(gH,'x',z1,x0,x1,p,h,T,mat.white,[[-22,-18]],7.5,mat.door);           // service door towards the tent ground
+ curtain(gH,'z',x1,z0,z1,p,h-.6,'v',[-167,-162]);box(gH,x1-.4,x1+.4,h-.6,h,z0,z1,mat.span);
+ wall(gH,'z',-26,z0,z1,p,h,IT,mat.inner,[[-172,-169],[-162,-159]]);       // main kitchen | store, wash, staff toilet
+ wall(gH,'x',-164.5,x0,-26,p,h,IT,mat.inner);wall(gH,'x',-157,x0,-26,p,h,IT,mat.inner,[[-31,-28.5]]);
+ box(gH,-24.5,-12,p,p+3,-177.5,-175.5,mat.cornice);box(gH,-24.5,-22.5,p,p+3,-175.5,-160,mat.cornice);box(gH,-19,-14,p,p+3,-169,-163,mat.steel);
+ for(const x of[-34,-29.5])win(gH,'x',z0,x,3,p+4,3);win(gH,'z',x0,-171,4,p+3.5,4);
+ box(gH,x1,x1+5,h-1.6,h-1.2,z0+2,z1-2,mat.white);
+ box(gHR,x0-.5,x1+.5,h,h+.6,z0-.3,z1+.5,mat.white);box(gHR,x0-.6,x1+.6,h+.6,h+.9,z0-.4,z1+.6,mat.cornice);
+ const ch=box(gHR,-20,-17,h+.6,h+6,-177,-174,mat.steel);ch.userData.keep=1;}
+// pool + deck in front of the kitchen: barbecue, showers, chill zone, bar
+{const DX0=-6,DX1=42,DZ0=-177,DZ1=-130,X0=2,X1=32,Z0=-170,Z1=-150;
+ box(site,DX0,DX1,0,.6,DZ0,Z0,mat.deck);box(site,DX0,DX1,0,.6,Z1,DZ1,mat.deck);box(site,DX0,X0,0,.6,Z0,Z1,mat.deck);box(site,X1,DX1,0,.6,Z0,Z1,mat.deck);
+ box(site,X0,X1,-.4,.4,Z0,Z1,mat.pool,false);
+ box(site,X0-.9,X1+.9,.6,.72,Z0-.9,Z0,mat.cloth);box(site,X0-.9,X1+.9,.6,.72,Z1,Z1+.9,mat.cloth);box(site,X0-.9,X0,.6,.72,Z0,Z1,mat.cloth);box(site,X1,X1+.9,.6,.72,Z0,Z1,mat.cloth);
+ // loungers + umbrellas on the east side
+ for(const z of[-167,-162.5,-157.5,-153]){box(deco,34,39.5,.6,1.5,z-1.1,z+1.1,mat.cloth);const b=box(deco,39.2,40.8,1.2,3.4,z-1.1,z+1.1,mat.cloth);b.rotation.z=.5}
+ for(const z of[-160,-150.8]){cyl(deco,37,.6,8.5,z,.1,mat.alum);const u=new THREE.Mesh(new THREE.ConeGeometry(4,1.6,10),mat.tentM);u.position.copy(V(37,8.6,z));u.castShadow=true;deco.add(u)}
+ // barbecue by the kitchen
+ box(deco,-5.5,-.5,.6,3.6,-147.5,-145,mat.cornice);box(deco,-4.8,-1.2,3.6,4.6,-147.2,-145.3,mat.tankM);cyl(deco,-3,4.6,9,-146.3,.3,mat.steel);
+ // outdoor showers in the north-west corner of the deck
+ box(deco,-5.5,-.5,.6,.75,-176.5,-171,mat.cornice);for(const z of[-175,-172.5]){cyl(deco,-3,.75,8,z,.1,mat.steel);box(deco,-3.6,-2.4,7.6,8,z-.4,z+.4,mat.steel)}
+ box(deco,-.6,-.4,.75,7,-176.5,-171,mat.rail,false);
+ // pergola over the chill zone and bar
+ for(const x of[4,23,42])for(const z of[-146,-131])cyl(site,x-.2,.6,9.5,z,.25,mat.wood);
+ for(let z=-146;z<=-131;z+=1.5)box(site,3.6,42.4,9.5,9.8,z-.12,z+.12,mat.wood);box(site,3.6,42.4,9.2,9.5,-146.3,-145.7,mat.wood);box(site,3.6,42.4,9.2,9.5,-131.3,-130.7,mat.wood);
+ // chill zone: L-sofas, coffee table, fire pit
+ box(deco,6,20,.6,2.2,-144.5,-141.5,mat.sofa);box(deco,6,9,.6,2.2,-141.5,-133,mat.sofa);box(deco,6,20,2.2,3.6,-145,-144,mat.sofa);
+ box(deco,11,17,.6,1.8,-139,-135,mat.wood);cyl(deco,24,.6,1.8,-138.5,1.8,mat.conc);cyl(deco,24,1.8,1.9,-138.5,1.3,mat.marigold);
+ // bar: counter, back bar and stools
+ box(deco,30,41,.6,4.1,-140.5,-138.8,mat.wood);box(deco,29.8,41.2,4.1,4.35,-140.7,-138.6,mat.cornice);box(deco,30,41,.6,7.5,-133.5,-132.2,mat.wood);
+ for(const x of[31.5,34,36.5,39])cyl(deco,x,.6,3,-142.3,.6,mat.steel);}
+
+// ================= SERVICES — shown in the Interior & services view =================
+// Indicative layout to NBC 2016 norms (Parts 4, 6, 8, 9) and common state bye-laws; not an engineered design.
+const svc=new THREE.Group();svc.visible=false;scene.add(svc);
+const Ly={};for(const k of['st','pl','dr','el','hv','fi'])svc.add(Ly[k]=new THREE.Group());
+const tank=(g,x0,x1,z0,z1,m,d=7)=>box(g,x0,x1,-d,-.2,z0,z1,m,false);
+
+// --- structure: RCC frame on isolated footings; hall on perimeter columns with steel trusses
+const cols=[[.3,.3],[10.5,.3],[23.5,.3],[36.2,.3],[.3,14],[10.5,14],[23.5,14],[30,14],[36.2,14],[.3,25],[10,25],[30,20.5],[36.2,20.5],[30,33.2],[36.2,33.2],[.6,41],[10,41],[20,41],[30,41.2],[36.2,41.2]];
+for(const[x,z]of cols){box(Ly.st,x-.5,x+.5,-5,R,z-.6,z+.6,mat.conc);box(Ly.st,x-2.25,x+2.25,-6.5,-5,z-2.25,z+2.25,mat.conc)}
+const bx=[[.3,36.2,.3],[.3,36.2,14],[.3,36.2,41.2],[.3,10,25],[30,36.2,20.5],[30,36.2,33.2]],bz=[[.3,.3,41.2],[10.5,.3,14],[10,14,41],[23.5,.3,14],[30,14,41.2],[36.2,.3,41.2]];
+for(const y of[1.2,C1,C2]){for(const[a,b,z]of bx)box(Ly.st,a,b,y-1.5,y,z-.375,z+.375,mat.conc);for(const[x,a,b]of bz)box(Ly.st,x-.375,x+.375,y-1.5,y,a,b,mat.conc)}
+const hz=[-99.5,-87,-74.5,-62,-49.5,-37,-24.5,-12];
+for(const z of hz)for(const x of[HX0+.5,HX1-.5]){box(Ly.st,x-.6,x+.6,-5,HH,z-.6,z+.6,mat.conc);box(Ly.st,x-2.25,x+2.25,-6.5,-5,z-2.25,z+2.25,mat.conc)}
+for(const y of[1.2,HH]){box(Ly.st,HX0,HX1,y-1.5,y,HZ0+.1,HZ0+.9,mat.conc);box(Ly.st,HX0+.1,HX0+.9,y-1.5,y,HZ0,0,mat.conc);box(Ly.st,HX1-.9,HX1-.1,y-1.5,y,HZ0,0,mat.conc)}
+for(const z of hz){const yt=HH+.4,yb=HH-2.6,n=10,a=HX0+.5,b=HX1-.5,st=(b-a)/n;
+  seg(Ly.st,[a,yt,z],[b,yt,z],.22,mat.steel);seg(Ly.st,[a,yb,z],[b,yb,z],.22,mat.steel);
+  for(let i=0;i<n;i++){const x0=a+i*st;seg(Ly.st,[x0,i%2?yt:yb,z],[x0+st,i%2?yb:yt,z],.12,mat.steel)}}
+
+// --- water supply: UG sump → pump → overhead tanks → down-takes to every toilet
+const pw=pts=>run(Ly.pl,pts,.18,mat.pipeW);
+tank(Ly.pl,12,20,64,72,mat.waterT);box(Ly.pl,14.5,17.5,0,1.6,73,75.5,mat.steel);
+pw([[16,1,74.2],[16,-1.5,74.2],[16,-1.5,46],[37.4,-1.5,46],[37.4,-1.5,18],[37.4,25.5,18],[33.25,25.5,18],[33.25,25.5,20.2],[33.25,34.5,20.2],[33.25,34.5,22.5]]);
+pw([[37.4,-1.5,46],[44,-1.5,46],[44,-1.5,-95],[37.4,-1.5,-95],[37.4,HH+2.5,-95],[32,HH+2.5,-95]]);
+pw([[33.25,32.6,29],[33.25,31.4,29],[35.3,31.4,29],[35.3,11.4,29]]);
+pw([[35.3,22.6,29],[35.3,22.6,1.2],[1.2,22.6,1.2],[1.2,22.6,30.5],[7.9,22.6,30.5]]);
+pw([[35.3,11.4,29],[35.3,11.4,1.2],[1.2,11.4,1.2],[1.2,11.4,21],[5,11.4,21]]);
+pw([[30,HH+.75,-95],[30,HH-1.2,-95]]);pw([[16,HH-1.2,-95],[34,HH-1.2,-95]]);
+for(const[x,y,z,yc]of[[2.6,F2,1.2,22.6],[7.9,F2,1.2,22.6],[18.75,F2,1.2,22.6],[2.6,F2,30.5,22.6],[7.9,F2,30.5,22.6],[2.7,P,1.2,11.4],[5,P,21,11.4],[16,P,-95,HH-1.2],[24,P,-95,HH-1.2],[32,P,-95,HH-1.2]]){
+  pw([[x,yc,z],[x,y+3,z]]);box(Ly.pl,x-.55,x+.55,y,y+1.3,z-.7,z+.7,mat.cloth)}
+
+// --- drainage: soil & vent stacks → inspection chambers → septic tanks; rainwater → recharge pits
+const pd=(pts,r=.28)=>run(Ly.dr,pts,r,mat.pipeD);
+for(const z of[2.5,21,30.5]){pd([[-.6,-2,z],[-.6,PAR+2.5,z]]);cyl(Ly.dr,-.6,PAR+2.5,PAR+3,z,.45,mat.alum)}
+pd([[21.2,-2,1],[21.2,PAR+2.5,1]]);cyl(Ly.dr,21.2,PAR+2.5,PAR+3,1,.45,mat.alum);
+pd([[7.9,F2+.3,2.5],[-.6,F2+.3,2.5]]);pd([[7.9,F2+.3,30.5],[-.6,F2+.3,30.5]]);pd([[2.7,P+.3,2.5],[-.6,P+.3,2.5]]);pd([[5,P+.3,21],[-.6,P+.3,21]]);pd([[18.75,F2+.3,1],[21.2,F2+.3,1]]);
+pd([[-.6,-2,30.5],[-4,-2,30.5],[-4,-2,-1.5],[21.2,-2,-1.5],[21.2,-2,1]],.35);
+pd([[-.6,-2,2.5],[-4,-2,2.5]],.35);pd([[-.6,-2,21],[-4,-2,21]],.35);pd([[-4,-2,16],[-18,-2,16]],.35);
+for(const[x,z]of[[-4,30.5],[-4,16],[-4,-1.5],[-18,16]])box(Ly.dr,x-1,x+1,-.2,.15,z-1,z+1,mat.conc);
+tank(Ly.dr,-28,-18,10,22,mat.sewT);cyl(Ly.dr,-33,-8,-.2,32,3,mat.sewT);pd([[-23,-2,22],[-33,-2,32]],.3);
+for(const x of[16,24,32])pd([[x,P+.3,-95],[x,-1,-95],[x,-1,-97]]);pd([[16,-1,-97],[34,-1,-97]],.3);pd([[30,-1,-97],[30,-2,-108]],.35);
+cyl(Ly.dr,34,-1,HH+3.5,-100.7,.28,mat.pipeD);
+tank(Ly.dr,24,36,-116,-108,mat.sewT);
+const pr=pts=>run(Ly.dr,pts,.22,mat.rain);
+for(const[x,z,h]of[[-.6,40,PAR],[37.2,8,PAR],[HX0-.6,-98,HH+1],[HX0-.6,-60,HH+1],[HX0-.6,-5,HH+1],[HX1+.6,-98,HH+1],[HX1+.6,-40,HH+1]])pr([[x,h,z],[x,-1.5,z]]);
+pr([[-.6,-1.5,40],[-20,-1.5,40],[-20,-1.5,-98],[HX0-.6,-1.5,-98]]);pr([[HX0-.6,-1.5,-60],[-28,-1.5,-60]]);pr([[HX0-.6,-1.5,-5],[-20,-1.5,-5]]);
+pr([[37.2,-1.5,8],[40,-1.5,8],[40,-1.5,-125],[52,-1.5,-125]]);pr([[HX1+.6,-1.5,-98],[40,-1.5,-98]]);pr([[HX1+.6,-1.5,-40],[40,-1.5,-40]]);
+cyl(Ly.dr,-28,-9,-.2,-60,3,mat.rainT);cyl(Ly.dr,52,-9,-.2,-125,3,mat.rainT);
+
+// --- electrical: incoming supply + DG → main LT panel → riser → DBs → ceiling conduits, lights; earthing; lightning protection
+const pe=(pts,r=.1)=>run(Ly.el,pts,r,mat.elec);
+box(Ly.el,30.25,31.1,P,P+6.5,15,18.5,mat.panelM);box(Ly.el,30.25,30.9,F2+3,F2+6,15.5,17.5,mat.panelM);
+box(Ly.el,54,61,1,8,106.3,111,mat.panelM);
+pe([[57.5,-2.5,PZ1+4],[57.5,-2.5,110],[41,-2.5,110],[41,-2.5,16],[31,-2.5,16],[31,P,16]],.2);
+pe([[57.5,0,90],[57.5,-2.5,90],[57.5,-2.5,110]],.2);
+for(const[x,y,z]of[[36.2,C1+.5,41.2],[.3,C1+.5,41.2],[HX1-.3,HH-.5,-.6],[HX0+.3,HH-.5,-99.5],[49,11.5,PZ1],[-8.3,11,118]]){box(Ly.el,x-.4,x+.4,y-.4,y,z-.4,z+.4,mat.cloth)}
+pe([[30.7,P+6.5,17.5],[30.7,P+6.5,19.8],[30.7,C2-.3,19.8]],.2);
+const lightG=new THREE.CylinderGeometry(.35,.35,.08,12),smokeG=new THREE.CylinderGeometry(.25,.25,.15,10);
+function point(x,y,z){const l=new THREE.Mesh(lightG,mat.lightM);l.position.copy(V(x,y,z));Ly.el.add(l);const d=new THREE.Mesh(smokeG,mat.cloth);d.position.copy(V(x+1.2,y,z));Ly.fi.add(d)}
+function circuit(yc,pts,sz=14.6){pe([[1,yc,sz],[33.25,yc,sz]]);pe([[30.7,yc,19.8],[30.7,yc,sz]]);for(const[x,z]of pts){pe([[x,yc,sz],[x,yc,z]]);point(x,yc-.1,z)}}
+circuit(C1-.25,[[5.25,9],[2.7,2],[17,7],[30,7],[5,21],[5,15.5],[15,20],[25,20],[15,30],[25,30],[33.25,17],[33.25,37.5],[5,33],[15,39.5],[25,39.5],[33,27]]);
+circuit(C2-.25,[[2.6,2.5],[7.9,2.5],[5.25,10],[5.25,16.5],[5.25,23],[2.6,30.5],[7.9,30.5],[5.25,37],[13.4,9.5],[18.75,2.5],[30,7],[15,20],[25,20],[15,32],[25,32],[20,38],[33.25,17]]);
+box(Ly.el,35.6,36.1,P+3,P+6,-5,-3,mat.panelM);pe([[35.8,P+6,-4],[35.8,HH-.9,-4],[-10,HH-.9,-4]]);
+for(const x of[-10,-2,8,16,24,32]){pe([[x,HH-.9,-4],[x,HH-.9,-86]]);for(let z=-12;z>=-86;z-=10)point(x,HH-1,z)}
+for(const[x,z]of[[42,10],[42,6],[51,90],[51,86],[HX0-4,-50]]){cyl(Ly.el,x,-6,.3,z,.35,mat.copper);cyl(Ly.el,x,.1,.45,z,.9,mat.fire)}
+cyl(Ly.el,33.25,32.6,38.5,22,.12,mat.copper);run(Ly.el,[[33.25,32.7,22],[36,32.7,22],[36,27.4,22],[37.1,27.4,22],[37.1,-.6,22],[42,-.6,10]],.08,mat.copper);
+cyl(Ly.el,11.5,HH+.75,HH+6,-50,.12,mat.copper);run(Ly.el,[[11.5,HH+.8,-50],[HX0+.4,HH+.8,-50],[HX0+.4,HH+2.9,-50],[HX0-.5,HH+2.9,-50],[HX0-.5,-.6,-50],[HX0-4,-.6,-50]],.08,mat.copper);
+
+// --- HVAC & ventilation: hall ducted AC from rooftop units, split ACs in rooms, exhaust fans
+const du=(x0,x1,y0,y1,z0,z1)=>box(Ly.hv,x0,x1,y0,y1,z0,z1,mat.duct,false);
+for(const x of[5,24]){du(x-1,x+1,12.4,13.6,-86,-8);for(let z=-14;z>=-84;z-=12)du(x-.8,x+.8,12.2,12.4,z-.8,z+.8)}
+du(6,23,12.6,13.4,-21,-19);du(6,23,12.6,13.4,-71,-69);
+for(const z of[-35,-60,-80])du(25,27,13.6,HH+.75,z-1,z+1);
+for(const[x,y,z,ax]of[[17,C1-2,.7,'x'],[30,C1-2,.7,'x'],[5.25,C1-2,13.5,'x'],[13.2,C2-2,.7,'x'],[30,C2-2,.7,'x'],[.7,C2-2,10,'z'],[.7,C2-2,23,'z'],[.7,C2-2,34,'z']])
+  ax==='x'?box(Ly.hv,x-1.5,x+1.5,y,y+1,z-.4,z+.4,mat.cloth):box(Ly.hv,x-.4,x+.4,y,y+1,z-1.5,z+1.5,mat.cloth);
+for(const[x,z,y]of[[15,25,C1],[25,25,C1],[15,26,C2],[25,26,C2]])box(Ly.hv,x-1.2,x+1.2,y-.55,y-.25,z-1.2,z+1.2,mat.cloth);
+function fan(x,y,z,ax){const f=new THREE.Mesh(new THREE.CylinderGeometry(.7,.7,.3,16),mat.duct);f.position.copy(V(x,y,z));if(ax==='x')f.rotation.z=Math.PI/2;else f.rotation.x=Math.PI/2;Ly.hv.add(f)}
+for(const[y,z]of[[P+8.5,2.5],[P+8.5,23],[F2+8.5,2.5],[F2+8.5,32]])fan(-.45,y,z,'x');
+fan(20.6,F2+8.6,-.45,'z');for(const x of[-8,2,16,24,32])fan(x,12,HZ0-.55,'z');
+
+// --- fire safety: fire tank + pump, wet riser with hose reels, hall sprinklers, extinguishers, smoke detectors, exit signs, assembly point
+const pf=(pts,r=.3)=>run(Ly.fi,pts,r,mat.fire);
+tank(Ly.fi,21,30,64,72,mat.fireT);box(Ly.fi,24,27,0,1.6,73,75.5,mat.fire);
+pf([[25.5,1,74.2],[25.5,-2,74.2],[25.5,-2,44],[39.5,-2,44],[39.5,-2,21.2],[35.9,-2,21.2],[35.9,R+1,21.2]]);
+for(const y of[P,F2])box(Ly.fi,35.2,36.1,y+2.5,y+5.5,21.8,24.4,mat.fire);
+pf([[39.5,-2,44],[53,-2,44],[53,-2,-14],[35.6,-2,-14],[35.6,HH-1,-14],[-8,HH-1,-14]]);
+for(const x of[-8,1,10,19,28]){pf([[x,HH-1,-4],[x,HH-1,-96]],.16);for(let z=-8;z>=-88;z-=10)cyl(Ly.fi,x,HH-1.6,HH-1,z,.13,mat.fire,8)}
+box(Ly.fi,35.2,35.9,P+2.5,P+5.5,-46,-43.5,mat.fire);box(Ly.fi,HX0+.6,HX0+1.3,P+2.5,P+5.5,-90,-87.5,mat.fire);
+for(const[x,y,z]of[[35.6,P,39.5],[10.8,P,31],[29.4,F2,34.5],[10.9,F2,16.5],[31,R,34.5],[35.6,P,-15],[35.6,P,-75],[HX0+.8,P,-20],[HX0+.8,P,-85],[12.8,P,-86.5]])cyl(Ly.fi,x,y,y+1.6,z,.3,mat.fire,10);
+for(const b of[[36,36.3,P+9,P+9.8,36.6,38.2],[35.7,36,P+9.4,P+10.2,-6.8,-5.2],[35.7,36,P+9.4,P+10.2,-66.8,-65.2],[-8.3,-6.7,P+8.4,P+9.2,-.85,-.55]])box(Ly.fi,...b,mat.exitM,false);
+cyl(Ly.fi,20,.05,.15,88,4,mat.exitM);cyl(Ly.fi,20,0,7,88,.12,mat.alum);box(Ly.fi,18.5,21.5,6,7.6,87.9,88.1,mat.exitM,false);
+
+// ================= NIGHT LIGHTS =================
+const lamps=[[20,9,25,gG],[6,9,33,gG],[18,9,39,gG],[17,9,7,gG],[30,9,7,gG],[33,9,38,gG],[20,20,28,gF],[17,20,7,gF],[30,20,7,gF],[5,20,12,gF],[5,20,36,gF],[33,30,27,gR],
+  [21.5,12,-18,gH],[21.5,12,-49,gH],[21.5,12,-80,gH],[HX0+9,11,-49,gH],[41,13,37,gG],[-22,9,105,gH],[57.5,8,108,gH],[-24,8,-164,gH],[17,3,-160,site],[14,8,-139,site],[36,8,-138,site]].map(([x,y,z,g])=>{
+  const l=new THREE.PointLight(0xffc477,0,60,1.3);l.position.copy(V(x,y,z));g.add(l);return l});
+
+// ================= LABELS =================
+const labels=[];
+// every label is a pointer: click it to fly the camera there and frame that spot
+const FRAME={'Front parking':95,'Kitchen complex':55,'Pool + deck':70,'Chill zone':40,'Bar':32,'Barbecue':24,'Showers':24,'Marriage hall':150,'Tent ground':130,'Main gate':75,'Office · reception':65,'Guard · power · CCTV':55,'Front':80,'Pond':55,'Steel roof trusses':110,'Rooftop solar PV':110};
+function label(t,sub,x,y,z,lv,cls='',ly){const d=document.createElement('div');d.className='lab '+cls+(lv==='ext'?' ext':'');d.innerHTML='<b>'+t+'</b>'+(sub?'<span>'+sub+'</span>':'');const o=new CSS2DObject(d);o.position.copy(V(x,y,z));scene.add(o);labels.push({o,lv,ly});
+  if(lv==='cmp')return;const dist=FRAME[t]||(cls==='sm'?20:lv==='ext'?60:lv==='svc'?40:32);
+  d.tabIndex=0;d.setAttribute('role','button');d.setAttribute('aria-label','Zoom to '+t);
+  const fly=()=>flyTo(o.position,dist);d.addEventListener('click',fly);d.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fly()}})}
+[['Guest room','attached toilet',5.25,9],['Toilet','',2.7,2,'sm'],['Room','12′ × 14′',17,7],['Room','12′ × 14′',30,7],['L.T.','passage to the room',5,21],['Hall','20′ × 25′ · pujas & havans',20,27],
+ ['Store','',33.25,17.2],['Staircase','up',33.3,28],['Entrance foyer','',33.3,38],['Room','10′ × 16′',5,33.5],
+ ['Marriage hall','50′ × 100′ · column-free · 5,000 sq ft',24,-76],['Main kitchen','',-18,-157],['Store','',-32,-171.5],['Wash','',-32,-160.8,'sm'],['Staff toilet','',-32,-153.7,'sm'],['Guard room','5′',57.5,118,'sm'],['Power room','',57.5,110.7,'sm'],['Surveillance (CCTV)','',57.5,100.7,'sm'],['Reception','',-13,105],['Office','',-22.5,99],['Owner’s suite','',-31.5,101],['Bath','',-31.5,114,'sm'],['Gents','',16.2,-94,'sm'],['Ladies','',24.5,-94,'sm'],['Accessible toilet','',32.5,-94,'sm']]
+ .forEach(([t,s,x,z,c])=>label(t,s,x,P+2,z,'gf',c));
+label('Stage','west wall',HX0+8,P+5,SZM,'gf');
+[['Toilet','',2.6,2.4,'sm'],['Bath','',7.9,2.4,'sm'],['Room','10′ × 10′',5.25,10],['Room','10′ × 10′',5.25,23],['Toilet','',2.6,30.5,'sm'],['Bath','',7.9,30.5,'sm'],['Lounge','',5.25,37.5],
+ ['Open area','continues from the hall',20,8.5],['Toilet','',18.75,2.4,'sm'],['Hall','20′ × 25′',20,28],['Store','',33.25,17.2],['Staircase','up to terrace',33.3,28]]
+ .forEach(([t,s,x,z,c])=>label(t,s,x,F2+2,z,'ff',c));
+label('Main entrance','east side · front 20%',W+4,20,(EN+D)/2,'ext');
+label('Front','full glass curtain wall',12,30,D+1,'ext');
+label('Marriage hall','single storey · shares back wall',HC,HH+5,-50,'ext');
+label('Main gate','vehicle gate + walk-in gate',38.5,15,PZ1,'ext');label('Guard · power · CCTV','',57.5,14,106,'ext');label('Office · reception','owner’s suite',-22,16,105,'ext');label('Pond','',-17,4,66,'ext');label('Tent ground','',-7,18,-115,'ext');
+label('Front parking','2 rows · 18 cars',-6,6,PK+PKD/2,'ext');
+label('Kitchen complex','single storey',-24,15,-164,'ext');label('Pool + deck','',17,5,-160,'ext');
+label('Chill zone','lounge + fire pit',14,12,-139,'ext');label('Bar','',35.5,12,-137,'ext');label('Barbecue','',-3,10,-146.3,'ext');label('Showers','',-3,11,-173.7,'ext');
+label('Ramp 1:12','accessible entry',W+8,5,22,'ext');label('Hall entrance','ramp + steps',HX1+4,15,-6,'ext');
+[['RCC frame','columns, beams, isolated footings',.3,C1+3,.3,'st'],['Steel roof trusses','column-free 50′ span',HC,HH+3,-37,'st'],
+ ['Underground sump','domestic water',16,2,68,'pl'],['Overhead tanks','on the stair room',33.25,39.5,27,'pl'],['Hall overhead tank','',30,HH+7,-95,'pl'],
+ ['Septic tank + soak pit','',-23,2,16,'dr'],['Hall septic tank','',30,2,-112,'dr'],['Rainwater recharge pit','',-28,2,-60,'dr'],['Rainwater recharge pit','',52,2,-125,'dr'],['Soil + vent stacks','',-.6,PAR+5,2.5,'dr'],
+ ['Main LT panel + meters','',30.7,P+8,16.5,'el'],['DG set','backup power',57.5,8,90,'el'],['Earth pits','',51,2,88,'el'],['Incoming supply + meters','power room',57.5,10,108.5,'el'],['CCTV cameras','',36.2,C1+3,41.2,'el'],['Lightning arrester','',33.25,40,22,'el'],['Rooftop solar PV','',5,HH+4,-80,'el'],['Electrical riser','',30.7,F2+6,19.8,'el'],
+ ['Rooftop AC units','',29,HH+7,-60,'hv'],['Supply air ducts','',14,12,-45,'hv'],['Split AC outdoor units','',13,R+4,2,'hv'],['Toilet exhaust fans','',-1,P+10,2.5,'hv'],
+ ['Fire water tank + pump','',25.5,2,68,'fi'],['Wet riser + hose reels','',35.9,F2+6,22.5,'fi'],['Sprinklers','',10,HH+1,-60,'fi'],['Extinguishers','',10.8,P+3,31,'fi'],['Exit signs','',35.8,P+12,-66,'fi'],['Assembly point','',20,9,88,'fi']]
+ .forEach(([t,s,x,y,z,ly])=>label(t,s,x,y,z,'svc','',ly));
+for(const[t,x,z]of[['N',HC,PZ0-14],['S',HC,PZ1+80],['E',PX1+16,-30],['W',PX0-16,-30]])label(t,'',x,3,z,'cmp','cmp');
+
+// ================= UI STATE =================
+let cut='all',showLab=true,night=false,far=false;
+const layerOn={st:1,pl:1,dr:1,el:1,hv:1,fi:1};
+function vis(lv,ly){if(!showLab)return false;if(lv==='cmp')return far;if(lv==='svc')return cut==='svc'&&!!layerOn[ly];return cut==='all'?lv==='ext':lv===cut}
+function syncLabels(){for(const{o,lv,ly}of labels){const on=vis(lv,ly);o.element.style.display=on?'':'none';o.visible=on}}
+const ghost=new THREE.MeshStandardMaterial({color:0xcfd8df,transparent:true,opacity:.09,depthWrite:false});
+const ghostF=new THREE.MeshStandardMaterial({color:0xd9d2c4,transparent:true,opacity:.22,depthWrite:false});
+const floors=new Set([mat.floorIn,mat.floorOut,mat.hallFloor]);
+function setGhost(on){for(const g of[gG,gF,gR,gH,gHR])g.traverse(o=>{if(!o.isMesh||o.userData.keep)return;
+    if(on){if(!o.userData.m){o.userData.m=o.material;o.userData.c=o.castShadow}o.material=floors.has(o.userData.m)?ghostF:ghost;o.castShadow=false}
+    else if(o.userData.m){o.material=o.userData.m;o.castShadow=o.userData.c}});
+  for(const m of[mat.earth,mat.grass,mat.pave,mat.road]){m.transparent=on;m.opacity=on?.35:1;m.depthWrite=!on;m.needsUpdate=true}
+  deco.visible=!on}
+function setCut(c){cut=c;const sv=c==='svc';gF.visible=c!=='gf';gR.visible=c==='all'||sv;gHR.visible=c!=='gf';svc.visible=sv;setGhost(sv);document.getElementById('layers').hidden=!sv;if(sv)document.getElementById('info').open=false;syncLabels();
+  document.querySelectorAll('#cuts button').forEach(b=>b.classList.toggle('on',b.dataset.c===c));
+  go(c==='all'?'q':c==='gf'?'cutg':c==='ff'?'cutf':'svc');}
+function setNight(n){night=n;scene.background=n?nightSky:daySky;scene.fog.color.set(n?0x23304a:0xe6eef3);
+  sun.intensity=n?.12:2.6;hemi.intensity=n?.12:.7;scene.environment=n?null:envTex;
+  renderer.toneMappingExposure=n?1.25:1;for(const l of lamps)l.intensity=n?32:0;
+  mat.bulb.color.set(n?0xffd27a:0x8a7a5a);mat.glass.opacity=n?.22:.32;
+  document.getElementById('night').classList.toggle('on',n)}
+
+const views={q:[[105,42,112],[22,10,12]],front:[[18.25,18,150],[18.25,12,20]],ent:[[95,14,60],[36,10,32]],rear:[[-90,60,-230],[18,8,-50]],
+  plot:[[-190,330,250],[18,0,-30]],cutg:[[70,100,85],[18,0,-30]],cutf:[[60,75,80],[18,10,16]],svc:[[135,115,125],[12,2,-30]],gate:[[30,58,222],[8,4,100]],pool:[[95,58,-215],[4,0,-152]]};
+let tw=null;
+function go(v){const[p,t]=views[v];tw={t0:performance.now(),p0:camera.position.clone(),q0:controls.target.clone(),p1:V(...p),q1:V(...t)};
+  document.querySelectorAll('#views button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));}
+document.getElementById('views').addEventListener('click',e=>{const v=e.target.dataset?.v;if(v)go(v)});
+document.getElementById('cuts').addEventListener('click',e=>{const c=e.target.dataset?.c;if(c)setCut(c)});
+document.getElementById('lab').addEventListener('click',e=>{showLab=!showLab;e.target.classList.toggle('on',showLab);syncLabels()});
+document.getElementById('night').addEventListener('click',()=>setNight(!night));
+document.getElementById('layers').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.l;layerOn[k]=!layerOn[k];Ly[k].visible=!!layerOn[k];b.classList.toggle('on',!!layerOn[k]);syncLabels()});
+controls.addEventListener('start',()=>{tw=null});
+// fly to a point, keeping the current viewing direction but never flatter than ~25°
+function flyTo(p,dist){const dir=camera.position.clone().sub(controls.target).normalize();if(dir.y<.42){dir.y=.42;dir.normalize()}
+  const t=p.clone();t.y=Math.max(0,t.y-2);tw={t0:performance.now(),p0:camera.position.clone(),q0:controls.target.clone(),p1:t.clone().add(dir.multiplyScalar(dist)),q1:t};
+  document.querySelectorAll('#views button').forEach(b=>b.classList.remove('on'))}
+// double-click anywhere on the model to zoom in on that spot
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
+const shown=o=>{for(let x=o;x;x=x.parent)if(!x.visible)return false;return true};
+canvas.addEventListener('dblclick',e=>{const r=canvas.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(ndc,camera);
+  const hit=ray.intersectObjects(scene.children,true).find(h=>h.object.isMesh&&shown(h.object));
+  if(hit)flyTo(hit.point.clone().setY(hit.point.y+2),Math.max(18,camera.position.distanceTo(controls.target)*.45))});
+
+camera.position.copy(V(...views.q[0]));controls.target.copy(V(...views.q[1]));
+syncLabels();
+
+const ro=new ResizeObserver(()=>{const w=app.clientWidth,h=app.clientHeight;renderer.setSize(w,h,false);lr.setSize(w,h);camera.aspect=w/h;
+  camera.fov=w<h?55:38;camera.updateProjectionMatrix()});ro.observe(app);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+renderer.setAnimationLoop(now=>{
+  if(tw){const k=reduce?1:Math.min(1,(now-tw.t0)/1100),e=k<.5?2*k*k:1-((-2*k+2)**2)/2;
+    camera.position.lerpVectors(tw.p0,tw.p1,e);controls.target.lerpVectors(tw.q0,tw.q1,e);if(k>=1)tw=null}
+  const f=camera.position.distanceTo(controls.target)>240;if(f!==far){far=f;syncLabels()}
+  controls.update();renderer.render(scene,camera);lr.render(scene,camera);
+});
+if(innerWidth<720)document.getElementById('info').open=false;
+document.getElementById('load').remove();
+}
+</script>
+</body>
+</html>
