@@ -25,6 +25,9 @@ Nothing needs building. The site is plain HTML and JavaScript modules, with thre
 | `decor.js` | Materials and textures, trees, wedding décor, lights, interiors and where every person stands |
 | `people.js` | The animated people: walking, talking, dancing, cooking, taking the pheras |
 | `model.html` | The architectural model with floor cutaways and services |
+| `booking.js` | The Book section: availability calendar, request steps, estimate, WhatsApp/email hand-off, Razorpay checkout (off until configured) |
+| `availability.json` | Booked and held dates the calendar reads |
+| `BOOKING.md` | The booking and online-payment plan, phases 1 to 3 |
 | `render.yaml` | Render Blueprint for a static site |
 
 ## Deploy on Render
@@ -38,6 +41,7 @@ Nothing needs building. The site is plain HTML and JavaScript modules, with thre
 - The venue name "Vedara Resort" appears in `index.html` (title, nav, hero, footer) and on the reception logo wall in `decor.js`.
 - In `index.html`, under `#visit`, replace the phone number, email, visiting hours and address.
 - Check the capacities in the `EVENTS` list in `index.html`. They are rough estimates worked out from floor area.
+- Booking: rates, add-ons, contact numbers and the sample dates in `booking.js` and `availability.json` are placeholders. See `BOOKING.md`.
 - The enquiry form doesn't send anything yet. Connect it to a form service, or to an endpoint of your own, in the `submit` handler in `index.html`.
 
 ## Adjusting the film
