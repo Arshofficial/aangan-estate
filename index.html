@@ -190,6 +190,8 @@ label.chk input{width:20px;height:20px;min-height:0;margin:2px 0 0;accent-color:
 .bk-link{background:none;color:var(--soft);text-decoration:underline;padding:0;min-height:44px;justify-self:start}
 .bk-saved{margin-top:28px;border-top:1px solid var(--line);padding-top:18px}.bk-saved h3{font-size:18px;margin-bottom:8px}.bk-saved ul{margin:0;padding-left:18px;color:var(--soft);font-size:14px}.bk-saved b{color:var(--ink)}
 .bk-foot{margin-top:22px}
+.bk-live{margin:10px 0 0;font-size:13px;font-weight:600;color:#2e7d48}.bk-live::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#3f9b5c;margin-right:6px;box-shadow:0 0 0 3px rgba(63,155,92,.2)}
+.bk-held{margin:-4px 0 14px;font-weight:600;color:#2e7d48}
 :root[data-theme=dark] :is(.bk-opts button em,.bk-quote .adv td,.bk-status){color:var(--gold)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) :is(.bk-opts button em,.bk-quote .adv td,.bk-status){color:var(--gold)}}
 @media(max-width:900px){.bk-g1,.bk-g3{grid-template-columns:1fr}}
 @media(max-width:560px){.bk-opts,.bk-addons{grid-template-columns:1fr}.bk-opts.slots{grid-template-columns:repeat(3,minmax(0,1fr))}.bk-opts.slots button{padding:12px 10px}.bk-steps li:not(.on) span{display:none}#bkCall span{display:none}.bk-steps button{padding-right:8px}.bk-steps li.on button{padding-right:16px}.bk-wk,.bk-grid{gap:3px}.bk-grid .d{border-radius:10px;font-size:14px}.bk-sum{grid-template-columns:1fr}}
@@ -306,6 +308,7 @@ footer a{opacity:.85}
           <div class="bk-wk" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
           <div class="bk-grid" id="bkGrid"></div>
           <div class="bk-legend"><span><i class="free"></i>Free</span><span><i class="part"></i>One slot left</span><span><i class="hold"></i>On hold</span><span><i class="booked"></i>Booked</span></div>
+          <p class="bk-live" id="bkLive" hidden>Live availability</p>
           <p class="bk-err" id="bkLoadErr" hidden>Live availability could not load. Pick a date and we will confirm it by phone.</p>
           <div class="bk-pick"><p id="bkPick" aria-live="polite">Loading availability…</p><button type="button" class="bk-pri" id="bkGo1" disabled>Continue</button></div>
         </div>
@@ -330,6 +333,7 @@ footer a{opacity:.85}
       <div class="bk-g3">
         <div class="bk-card">
           <p class="bk-refl">Request <b id="bkRef"></b></p>
+          <p class="bk-held" id="bkHeld"></p>
           <dl class="bk-sum" id="bkSum"></dl>
           <table class="bk-quote"><tbody id="bkQuote"></tbody></table>
           <p class="small">Estimate from our current rate card. The team confirms the final quote. The balance is due 15 days before the event, and the advance is refundable up to 90 days before it.</p>

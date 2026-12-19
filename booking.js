@@ -7,6 +7,9 @@ const CONTACT = { phone: '+91 55555 01000', whatsapp: '915555501000', email: 'en
 //   window.VEDARA_PAY = { provider: 'razorpay', key: 'rzp_live_…', createOrderUrl: 'https://api…/orders', verifyUrl: 'https://api…/verify' };
 // The key here is the public Key ID only. The secret stays on the server, which also recomputes the amount.
 const PAY = Object.assign({ provider: 'none', key: '', createOrderUrl: '', verifyUrl: '' }, window.VEDARA_PAY || {});
+// The booking API (vedara-api on Render). It holds dates, keeps the calendar live and runs Razorpay once its keys are set.
+// If it is asleep or unreachable, the page falls back to availability.json and WhatsApp/email hand-off.
+const API = (window.VEDARA_API ?? 'https://vedara-api-81pa.onrender.com').replace(/\/$/, '');
 const SPACES = { // PLACEHOLDER rates in rupees, before GST
   hall: { name: 'Marriage hall', sub: '40′ × 60′ · up to 220 guests', max: 220, rate: { morning: 75000, evening: 125000, full: 180000 } },
   puja: { name: 'Puja and havan hall', sub: 'Ground floor · up to 40 guests', max: 40, rate: { morning: 15000, evening: 15000, full: 25000 } },
@@ -33,7 +36,7 @@ const today = new Date(); today.setHours(0, 0, 0, 0);
 const firstMonth = new Date(today.getFullYear(), today.getMonth(), 1);
 const lastDay = addDays(new Date(today.getFullYear(), today.getMonth() + MONTHS_AHEAD + 1, 1), -1);
 
-const S = { space: 'hall', slot: 'evening', days: 1, date: null, month: new Date(firstMonth), step: 1, bookings: [], loaded: false, details: null, ref: null };
+const S = { space: 'hall', slot: 'evening', days: 1, date: null, month: new Date(firstMonth), step: 1, bookings: [], loaded: false, details: null, ref: null, api: false, pay: false, hold: null, serverQuote: null };
 const byDate = new Map();
 
 // a booking blocks a request when the spaces overlap (the whole estate overlaps everything) and the slots overlap (full day overlaps both)
@@ -125,7 +128,7 @@ function requestText(det, q) {
     `Estimate: ${inr(q.total)} incl. GST · advance to block the date ${inr(q.advance)}`].filter(Boolean).join('\n');
 }
 function renderStep3() {
-  const det = S.details, q = quote(det);
+  const det = S.details, q = S.serverQuote || quote(det);
   $('#bkRef').textContent = S.ref;
   $('#bkSum').innerHTML = `<div><dt>Space</dt><dd>${SPACES[S.space].name}</dd></div><div><dt>Date</dt><dd>${longDate(S.date)}${S.days > 1 ? ' – ' + longDate(addDays(S.date, S.days - 1)) : ''}</dd></div>` +
     `<div><dt>Time</dt><dd>${SLOTS[S.slot][0]}, ${SLOTS[S.slot][1]}</dd></div><div><dt>Guests</dt><dd>${det.guests} · ${esc(det.occasion)}</dd></div><div><dt>Contact</dt><dd>${esc(det.name)} · ${esc(det.phone)}</dd></div>`;
@@ -137,7 +140,8 @@ function renderStep3() {
   $('#bkMail').href = `mailto:${CONTACT.email}?subject=${encodeURIComponent('Booking request ' + S.ref)}&body=${encodeURIComponent(txt)}`;
   $('#bkCall').href = `tel:${CONTACT.phone.replace(/\s/g, '')}`;
   $('#bkCall span').textContent = CONTACT.phone;
-  const pay = $('#bkPay'), live = PAY.provider === 'razorpay' && PAY.key && PAY.createOrderUrl;
+  $('#bkHeld').textContent = S.hold ? `Your date is held for you until ${new Date(S.hold).toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}.` : '';
+  const pay = $('#bkPay'), live = S.pay || (PAY.provider === 'razorpay' && PAY.key && PAY.createOrderUrl);
   pay.disabled = !live; pay.querySelector('b').textContent = `Pay ${inr(q.advance)} advance online`;
   $('#bkPayNote').textContent = live ? 'Secure checkout by Razorpay: UPI, cards, net banking and wallets. The date is confirmed as soon as the payment clears.'
     : 'Online payment is being set up. For now, send the request and our team will confirm the date and share a secure payment link.';
@@ -151,14 +155,14 @@ async function payOnline() {
     msg.textContent = 'Opening secure checkout…';
     if (!window.Razorpay) await loadScript('https://checkout.razorpay.com/v1/checkout.js');
     // The server re-checks availability, recomputes the amount from its own rate card, places a hold and creates the order.
-    const order = await fetch(PAY.createOrderUrl, { method: 'POST', headers: { 'content-type': 'application/json' },
+    const order = await fetch(S.pay ? `${API}/api/orders` : PAY.createOrderUrl, { method: 'POST', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ ref: S.ref, space: S.space, slot: S.slot, date: iso(S.date), days: S.days, details: det }) }).then(r => { if (!r.ok) throw new Error('order'); return r.json(); });
     new window.Razorpay({
-      key: PAY.key, order_id: order.id, amount: order.amount, currency: order.currency || 'INR',
+      key: order.keyId || PAY.key, order_id: order.id, amount: order.amount, currency: order.currency || 'INR',
       name: 'Vedara Resort', description: `Advance for ${S.ref}`, prefill: { name: det.name, email: det.email, contact: det.phone },
       notes: { ref: S.ref }, theme: { color: '#5c1426' },
       handler: async r => {
-        const v = await fetch(PAY.verifyUrl, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ref: S.ref, ...r }) }).then(x => x.json()).catch(() => ({}));
+        const v = await fetch(S.pay ? `${API}/api/verify` : PAY.verifyUrl, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ref: S.ref, ...r }) }).then(x => x.json()).catch(() => ({}));
         msg.textContent = v.ok ? `Payment received. ${S.ref} is confirmed, and a receipt is on its way.` : `Payment sent. We are confirming it and will message you about ${S.ref}.`;
         save('paid');
       },
@@ -186,7 +190,7 @@ function go(step, scroll = true) {
   S.step = step;
   document.querySelectorAll('.bk-pane').forEach((p, i) => { p.hidden = i + 1 !== step; });
   document.querySelectorAll('#bkSteps li').forEach((li, i) => { li.classList.toggle('on', i + 1 === step); li.classList.toggle('done', i + 1 < step); li.querySelector('button').disabled = i + 1 > step; });
-  if (step === 3) renderStep3();
+  if (step === 3) renderStep3(); else if (step === 1) renderStep1();
   const top = $('#book').getBoundingClientRect().top;
   if (scroll && top < 0) $('#bkSteps').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
@@ -206,7 +210,7 @@ function wire() {
   $('#bkGo1').onclick = () => go(2);
   $('#bkSteps').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled) go(+b.dataset.s); });
   document.querySelectorAll('[data-back]').forEach(b => { b.onclick = () => go(+b.dataset.back); });
-  $('#bkForm').addEventListener('submit', e => {
+  $('#bkForm').addEventListener('submit', async e => {
     e.preventDefault();
     const f = e.target, err = $('#bkErr'), v = n => f.elements[n].value.trim();
     const guests = parseInt(v('guests'), 10), phone = v('phone').replace(/[^\d+]/g, ''), max = SPACES[S.space].max;
@@ -219,7 +223,23 @@ function wire() {
     if (problem) return;
     S.details = { name: v('name'), phone: v('phone'), email: v('email'), guests, occasion: v('occasion'), note: v('note'),
       addons: [...f.querySelectorAll('input[name=addon]:checked')].map(i => i.value) };
-    S.ref = makeRef();
+    const key = [S.space, S.slot, iso(S.date), S.days, S.details.guests, S.details.addons.join(), S.details.phone].join('|');
+    if (S.heldKey === key) { go(3); return; } // already holding this exact request on the server
+    const replaces = S.heldKey ? S.ref : undefined;
+    S.ref = makeRef(); S.hold = null; S.serverQuote = null; S.heldKey = null;
+    const btn = f.querySelector('[type=submit]');
+    if (S.api) {
+      btn.disabled = true; btn.textContent = 'Holding your date…';
+      try {
+        const r = await fetch(`${API}/api/requests`, { method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ space: S.space, slot: S.slot, date: iso(S.date), days: S.days, details: S.details, replaces }) });
+        const j = await r.json();
+        if (r.status === 409) { err.textContent = j.error; await loadApi(); renderStep1(); btn.disabled = false; btn.textContent = 'See the estimate'; return; }
+        if (r.ok) { S.ref = j.ref; S.hold = j.holdUntil; S.serverQuote = j.quote; S.heldKey = key; loadApi(); }
+        else if (r.status === 400) { err.textContent = j.error; btn.disabled = false; btn.textContent = 'See the estimate'; return; }
+      } catch { /* API unreachable: carry on with the local estimate and the WhatsApp/email hand-off */ }
+      btn.disabled = false; btn.textContent = 'See the estimate';
+    }
     go(3);
   });
   $('#bkWa').addEventListener('click', () => save('WhatsApp'));
@@ -229,13 +249,24 @@ function wire() {
   $('#bkHold').textContent = HOLD_HOURS;
 }
 
+function setBookings(list) { S.bookings = list; byDate.clear(); for (const b of list) { if (!byDate.has(b.date)) byDate.set(b.date, []); byDate.get(b.date).push(b); } }
+const timed = (url, ms, opt) => { const c = new AbortController(), t = setTimeout(() => c.abort(), ms); return fetch(url, { ...opt, signal: c.signal }).finally(() => clearTimeout(t)); };
+// live calendar from the API; the free Render plan can take ~50 s to wake, so the static file shows first
+async function loadApi() {
+  if (!API) return false;
+  try {
+    const [a, c] = await Promise.all([timed(`${API}/api/availability`, 60000).then(r => r.json()), timed(`${API}/api/config`, 60000).then(r => r.json())]);
+    setBookings(a.bookings || []); S.api = true; S.pay = !!c.payments; $('#bkLoadErr').hidden = true; $('#bkLive').hidden = false;
+    if (S.step === 1) renderStep1(); else if (S.step === 3) renderStep3();
+    return true;
+  } catch { return false; }
+}
 async function load() {
   try {
     const j = await fetch('availability.json', { cache: 'no-store' }).then(r => { if (!r.ok) throw 0; return r.json(); });
-    S.bookings = j.bookings || [];
-  } catch { $('#bkLoadErr').hidden = false; }
-  for (const b of S.bookings) { if (!byDate.has(b.date)) byDate.set(b.date, []); byDate.get(b.date).push(b); }
+    if (!S.api) setBookings(j.bookings || []);
+  } catch { if (!S.api) $('#bkLoadErr').hidden = false; }
   S.loaded = true; renderStep1();
 }
 
-wire(); renderStep1(); renderSaved(); go(1, false); load();
+wire(); renderStep1(); renderSaved(); go(1, false); load(); loadApi();

@@ -28,6 +28,7 @@ Nothing needs building. The site is plain HTML and JavaScript modules, with thre
 | `booking.js` | The Book section: availability calendar, request steps, estimate, WhatsApp/email hand-off, Razorpay checkout (off until configured) |
 | `availability.json` | Booked and held dates the calendar reads |
 | `BOOKING.md` | The booking and online-payment plan, phases 1 to 3 |
+| `PLATFORM.md` | Backend, CDN and film-quality visuals plan |
 | `render.yaml` | Render Blueprint for a static site |
 
 ## Deploy on Render

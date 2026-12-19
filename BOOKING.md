@@ -2,6 +2,8 @@
 
 This is how bookings work on the Vedara Resort site today, and how to grow them into confirmed bookings with online payment through Razorpay (or another Indian gateway) without changing what guests see.
 
+> **Update:** phase 2 is live. The booking API runs at `https://vedara-api-81pa.onrender.com` (repo `Arshofficial/vedara-api`) with a Postgres database. The site uses it for live availability and 48-hour holds, and falls back to `availability.json` when the API is asleep. See `PLATFORM.md`.
+
 ## What is live now (phase 1)
 
 The **Book** section on the home page (`#book`) runs entirely in the browser. It has no server.
