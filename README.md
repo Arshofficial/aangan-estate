@@ -1,4 +1,4 @@
-# Aangan Estate website
+# Vedara Resort website
 
 A static showcase site for the estate. The hero plays a live, real-time 3D film of the estate at dusk, set for a wedding, as soon as the page opens. **Welcome** runs the guided film:
 
@@ -35,7 +35,7 @@ Nothing needs building. The site is plain HTML and JavaScript modules, with thre
 
 ## Replace the placeholders before sharing
 
-- The venue name "Aangan Estate" appears in `index.html` (title, nav, hero, footer) and on the reception logo wall in `decor.js`.
+- The venue name "Vedara Resort" appears in `index.html` (title, nav, hero, footer) and on the reception logo wall in `decor.js`.
 - In `index.html`, under `#visit`, replace the phone number, email, visiting hours and address.
 - Check the capacities in the `EVENTS` list in `index.html`. They are rough estimates worked out from floor area.
 - The enquiry form doesn't send anything yet. Connect it to a form service, or to an endpoint of your own, in the `submit` handler in `index.html`.

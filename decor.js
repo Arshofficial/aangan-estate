@@ -189,7 +189,7 @@ export function dressWorld(c) {
   const sofa = (x0, x1, z0, z1, m = cream, y = 0.6, back = 'z0') => { box(gH, x0, x1, y, y + 1.6, z0, z1, m); if (back === 'z0') box(gH, x0, x1, y + 1.6, y + 3, z0, z0 + 0.7, m); else if (back === 'x0') box(gH, x0, x1 >= x0 + 0.7 ? x0 + 0.7 : x1, y + 1.6, y + 3, z0, z1, m); else if (back === 'z1') box(gH, x0, x1, y + 1.6, y + 3, z1 - 0.7, z1, m); };
   const plant = (x, z, y = 0.6) => { cyl(deco, x, y, y + 1.6, z, 0.55, S(0xe9e4da), 14); const b = new THREE.Mesh(blob, LEAF[1]); b.scale.set(1, 1.5, 1); b.position.copy(V(x, y + 3, z)); deco.add(b); };
   desk(-15.6, -13.4, 108, 115.5, 3.4, S(0x6e4a2f, { roughness: 0.5 })); monitor(-14.6, 111.5, -Math.PI / 2); chair(-16.6, 111.5, Math.PI / 2);
-  { const s_ = sign(gH, 'Aangan Estate', 7.5, 1.2, -17.75, 7.2, 111.8, Math.PI / 2, '#5a1424', '#f2c46b'); s_.material.emissive = new THREE.Color(1, 1, 1); s_.material.emissiveMap = s_.material.map; s_.material.emissiveIntensity = 0.9; }
+  { const s_ = sign(gH, 'Vedara Resort', 7.5, 1.2, -17.75, 7.2, 111.8, Math.PI / 2, '#5a1424', '#f2c46b'); s_.material.emissive = new THREE.Color(1, 1, 1); s_.material.emissiveMap = s_.material.map; s_.material.emissiveIntensity = 0.9; }
   box(gH, -17.85, -17.75, 3.8, 9, 107.5, 116, S(0x7a1f2b, { roughness: 0.7 }));
   sofa(-12, -8.6, 92.6, 99, cream, 0.6, 'x0'); box(gH, -11, -9.6, 0.6, 2, 100.5, 102, mat.wood);
   plant(-9.2, 116.8); plant(-17, 93.2);
