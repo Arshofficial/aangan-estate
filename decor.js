@@ -105,11 +105,13 @@ export function dressWorld(c) {
   for (let z = PZ0 + 40; z < 84; z += 21) if (z < -128 || z > -100) tree(PX0 + 8, z, 0.95 + r() * 0.15); else column(PX0 + 4, z, 1);
   for (const z of [-60, -36]) tree(PX0 + 8, z, 1);
   for (const z of [-140, -160, -174]) tree(PX1 - 7, z, 1);
-  for (const [x, z, s] of [[-33, 40, 0.9], [-33, 64, 0.9], [18, 90, 0.8], [-34, -100, 1], [-34, -128, 1], [8, -132, 0.6]]) tree(x, z, s);
+  for (const [x, z, s] of [[-33, 40, 0.9], [-33, 64, 0.9], [-34, -100, 1], [-34, -128, 1], [8, -132, 0.6]]) tree(x, z, s);
   for (const z of [-90, -60, -30, 0, 20]) column(60.2, z, 0.9);
   for (const z of [68, 82, 96]) palm(25.5, z, 0.95);
   for (const z of [68, 82]) palm(51.5, z, 0.95);
-  for (const z of [90, 126]) palm(z === 90 ? -4 : 21, z === 90 ? 90 : 124, 0.8);
+  palm(21, 124, 0.8);
+  // garden: clipped balls at the hedge corners and path ends, roses in the beds, lanterns along the paths
+  for (const [x, z] of [[-29.5, 52.5], [-5.5, 52.5], [-29.5, 81.5], [-5.5, 81.5], [-20, 52.5], [-15, 52.5], [-20, 81.5], [-15, 81.5], [-29.5, 64.5], [-29.5, 69.5], [-5.5, 64.5], [-5.5, 69.5]]) shrub(x, z, 1.25);
   for (let x = -4; x < 34; x += 3.2) shrub(x, 43.6, 1.2);
   for (let z = -95; z < -5; z += 4.5) shrub(HX0 - 2.2, z, 1.3);
   for (let x = PX0 + 3; x < -8; x += 3.5) shrub(x, PZ1 - 2.2, 1.3);
@@ -161,8 +163,14 @@ export function dressWorld(c) {
   for (const [z0, z1] of [[-70, -62], [-10, -2]]) { for (let z = z0; z < z1; z += 2) garland([HX1 + 0.6, P + 9.3, z], [HX1 + 0.6, P + 9.3, z + 2], 0.7, [C.mar, C.red, C.yel]); urn(HX1 + 6.5, z0 - 1.8); urn(HX1 + 6.5, z1 + 1.8); }
 
   // ---------- pond with lotus and floating diyas
-  for (let i = 0; i < 26; i++) { const a = r() * 6.28, d = Math.sqrt(r()); const x = -17 + Math.cos(a) * 7.5 * d, z = 66 + Math.sin(a) * 10.5 * d; if (i % 3) { fl(x, 0.66, z, i % 2 ? C.pnk : C.wht, 2.6); fl(x + 0.6, 0.56, z, C.grn, 4); } else { cyl(deco, x, 0.5, 0.75, z, 0.35, brass, 10); box(deco, x - 0.12, x + 0.12, 0.75, 1.15, z - 0.12, z + 0.12, lantern, false); } }
-  for (let a = 0; a < 6.28; a += 0.26) { const x = -17 + Math.cos(a) * 11.3, z = 66 + Math.sin(a) * 14.6; box(deco, x - 0.2, x + 0.2, 0, 1.2, z - 0.2, z + 0.2, lantern, false); }
+  for (let i = 0; i < 34; i++) { const a = r() * 6.28, d = Math.sqrt(r()); const x = 11 + Math.cos(a) * 10.5 * d, z = 81 + Math.sin(a) * 7.2 * d; if (i % 3) { fl(x, 0.66, z, i % 2 ? C.pnk : C.wht, 2.6); fl(x + 0.6, 0.56, z, C.grn, 4); } else { cyl(deco, x, 0.5, 0.75, z, 0.35, brass, 10); box(deco, x - 0.12, x + 0.12, 0.75, 1.15, z - 0.12, z + 0.12, lantern, false); } }
+  for (let a = 0; a < 6.28; a += 0.26) { const x = 11 + Math.cos(a) * 15.2, z = 81 + Math.sin(a) * 11.2; box(deco, x - 0.2, x + 0.2, 0, 1.2, z - 0.2, z + 0.2, lantern, false); }
+
+  // ---------- garden: roses on the beds, lanterns at the path edges, a garland ring on the fountain
+  for (const [x0, x1, z0, z1] of [[-28, -20.1, 54, 64.4], [-14.9, -7, 54, 64.4], [-28, -20.1, 69.6, 80], [-14.9, -7, 69.6, 80]]) for (let x = x0 + 0.7; x < x1 - 0.4; x += 0.75) for (let z = z0 + 0.7; z < z1 - 0.4; z += 0.75) fl(x + (r() - 0.5) * 0.4, 0.78 + r() * 0.12, z + (r() - 0.5) * 0.4, [C.ros, C.pnk, C.wht, C.yel, C.red][(((x - x0) / 2.2) | 0) % 5], 1.15 + r() * 0.4);
+  for (const z of [55, 60, 74, 79]) for (const x of [-19.6, -15.4]) box(deco, x - 0.2, x + 0.2, 0, 1.1, z - 0.2, z + 0.2, lantern, false);
+  for (const x of [-27, -23, -12, -8]) for (const z of [65.1, 68.9]) box(deco, x - 0.2, x + 0.2, 0, 1.1, z - 0.2, z + 0.2, lantern, false);
+  for (let a = 0; a < 6.28; a += 0.21) fl(-17.5 + Math.cos(a) * 2.5, 0.95, 67 + Math.sin(a) * 2.5, a % 0.42 < 0.21 ? C.mar : C.yel, 1.2);
 
   // ---------- gatehouse interiors: guard, power and surveillance rooms
   box(gH, 58, 61, 0.6, 3.2, 116.5, 119.5, mat.wood); cyl(gH, 59, 0.6, 2.2, 118, 0.6, dark, 10);
@@ -328,8 +336,10 @@ export function dressWorld(c) {
   for (let i = 0; i < 6; i++) A({ kind: i % 2 ? 'man' : 'woman', path: [[51, 44], [51, -58], [47.5, -58], [47.5, 44]], speed: 3, ph: i * 13 });
   for (let i = 0; i < 2; i++) A({ kind: 'waiter', act: 'tray', path: [[0, 49], [32, 49], [32, 58], [0, 58]], speed: 2.4, ph: i * 18 });
   // lawn groups by the pond and front lawn
-  pp.circle(-4, 82, 4, 2.6); pp.circle(9, 74, 3, 2.2); pp.circle(-29, 83, 5, 3.1); pp.circle(14, 92, 3, 2.3); pp.circle(-30, 50, 4, 2.6);
-  for (let i = 0; i < 3; i++) A({ kind: i ? 'child' : 'girl', act: 'run', speed: 7.5, ph: i * 5, path: [...Array(14)].map((_, k) => [-17 + Math.cos(k / 14 * 6.28) * 12.5, 66 + Math.sin(k / 14 * 6.28) * 16]) });
+  pp.circle(11, 66.4, 4, 2.4); pp.circle(-1, 95.5, 3, 2.1); pp.circle(-33, 86, 5, 3.1); pp.circle(22, 96, 3, 2.2); pp.circle(-33.5, 48, 4, 2.4);
+  for (const [x, z] of [[-23, 69.6], [-12, 69.6]]) for (const dx of [-0.7, 0.7]) A({ kind: dx < 0 ? 'elder' : 'woman', x: x + dx, z, y: 1, ry: Math.PI, pose: 'sit', act: 'talk' });
+  for (let i = 0; i < 2; i++) A({ kind: i ? 'man' : 'woman', path: [[-17.5, 54], [-17.5, 80], [-8, 67], [-27, 67]], speed: 2.2, ph: i * 11 });
+  for (let i = 0; i < 3; i++) A({ kind: i ? 'child' : 'girl', act: 'run', speed: 7.5, ph: i * 5, path: [...Array(16)].map((_, k) => [11 + Math.cos(k / 16 * 6.28) * 16.6, 81 + Math.sin(k / 16 * 6.28) * 12.6]) });
   // family photo on the forecourt in front of the glass facade
   A({ kind: 'photo', x: 18, z: 57, ry: Math.PI, act: 'photo' });
   for (const [x, k] of [[15, 'elder'], [16.6, 'woman'], [18.2, 'man'], [19.8, 'woman'], [21.4, 'man'], [17.4, 'child']]) A({ kind: k, x, z: k === 'child' ? 49.6 : 48.4, ry: 0, act: 'idle' });

@@ -175,7 +175,7 @@ button:focus-visible,a:focus-visible,.lab:focus-visible{outline:2px solid var(--
       <li>Directions follow your description: the main-entrance side is East, so the hall's far end is North and its long wall opposite the entrance is West. The compass letters on the hand sketch differ.</li><li>Main entrance is on the East side in the front 20% of the depth, opening into a foyer at the foot of the stair. Behind it a plain wall covers the stair and the store.</li>
       <li>East side glazing (front 40%) is on the first floor and parapet. On the ground floor that stretch is the entrance plus wall.</li>
       <li>The back wall is shared with the 50′ × 100′ marriage hall. Its east wall runs in line with the block's, it is column-free and about 15′ high, the stage runs along the west wall, and its entrances are on the east wall, the first one right where the hall starts. Ground-floor back windows are dropped. First-floor back windows sit above the hall roof.</li>
-      <li>Site: main gate at the east end of the front wall (vehicle gate + walk-in gate). Along the east wall as you enter: guard room (5′), power room, surveillance room, with the DG set beside them. The road splits to the complex (and on past the hall to the tent ground) and west to the office, reception and owner’s suite in the south-west corner, which has 2 parking spaces. A pond sits between the office and the complex.</li>
+      <li>Site: main gate at the east end of the front wall (vehicle gate + walk-in gate). Along the east wall as you enter: guard room (5′), power room, surveillance room, with the DG set beside them. The road splits to the complex (and on past the hall to the tent ground) and west to the office, reception and owner’s suite in the south-west corner, which has 2 parking spaces. A lotus pond sits on the front lawn between the office and the glass front of the complex, and a small hedged garden with flower beds, a fountain and benches lies west of it, between the office and the hall.</li>
       <li>Front parking, worked out for the 30′ strip between the compound wall and the road, along the 100′ frontage. The 20′ vehicle-gate mouth and the walk-in path stay clear, which leaves 67′ west of the gate and 8′6″ east of the walk-in gate, so 9 stalls fit per row at 8′2″ wide.<br>
         • Standard stalls (8′2″ × 16′5″) fit only 1 row in 30′: <b>9 cars</b>, with 13′7″ left as a footpath or drop-off lane.<br>
         • Compact stalls (8′2″ × 14′9″) fit <b>2 rows</b> in 29′6″, parked nose-to-tail: <b>18 cars</b>. The back row is blocked by the front one, so it needs valet or marshalled parking on event days. This is what the model shows.<br>
@@ -490,7 +490,7 @@ function tree(x,z,s){const t=new THREE.Mesh(tg[0],mat.trunk);t.scale.setScalar(s
   const c=new THREE.Mesh(tg[1],mat.leaf);c.scale.set(s,s*.85,s);c.position.copy(V(x,10.5*s,z));c.castShadow=true;deco.add(c)}
 for(let z=PZ0+12;z<PZ1-8;z+=24){if(z<86&&z>-128)tree(PX0+7,z,.95);if(z>62&&z<84)tree(PX1-6,z,.95)}
 for(const z of[-140,-158,-172])tree(PX1-7,z,.95);
-for(const[x,z]of[[-2,86],[-32,64],[18,88],[-33,40]])tree(x,z,.8);
+for(const[x,z]of[[-32,64],[-33,40]])tree(x,z,.8);
 // cars in the parking bays
 function car(x,z,c,ry=0){const g=new THREE.Group(),m=S(c,{metalness:.5,roughness:.35});
   const b=new THREE.Mesh(new THREE.BoxGeometry(14,2.4,6),m);b.position.y=2;const t=new THREE.Mesh(new THREE.BoxGeometry(7.5,1.9,5.4),mat.win);t.position.set(-.8,4.1,0);
@@ -519,10 +519,23 @@ function car(x,z,c,ry=0){const g=new THREE.Group(),m=S(c,{metalness:.5,roughness
  for(const x of[-31.5,-22.5,-13])win(gH,'x',z0,x,4,p+3,4.5);win(gH,'x',z1,-31.5,2,p+6,2);
  box(gH,x1,x1+1.4,0,.3,101,109,mat.plinth);box(gH,x1,x1+5,h-1.6,h-1.2,100,110,mat.white);
  box(gHR,x0-.5,x1+.5,h,h+.6,z0-.5,z1+.5,mat.white);box(gHR,x0-.6,x1+.6,h+.6,h+.9,z0-.6,z1+.6,mat.cornice);}
-// pond between the complex and the office
-{const e=new THREE.Mesh(new THREE.CylinderGeometry(1,1,.5,48),mat.plinth);e.scale.set(10,1,13.2);e.position.copy(V(-17,.2,66));e.receiveShadow=true;site.add(e);
- const w=new THREE.Mesh(new THREE.CylinderGeometry(1,1,.5,48),mat.water);w.scale.set(9,1,12);w.position.copy(V(-17,.28,66));site.add(w);
- const rg=new THREE.IcosahedronGeometry(1,0);for(const[x,z,r]of[[-26.5,60,1.2],[-25,73,.9],[-8,58,1],[-9,75,1.3],[-17,79,.8]]){const k=new THREE.Mesh(rg,mat.plinth);k.scale.setScalar(r);k.position.copy(V(x,.4,z));k.castShadow=true;site.add(k)}}
+// pond on the front lawn, between the office and the complex's glass front
+{const cx=11,cz=81;const e=new THREE.Mesh(new THREE.CylinderGeometry(1,1,.5,64),mat.plinth);e.scale.set(14,1,10.2);e.position.copy(V(cx,.2,cz));e.receiveShadow=true;site.add(e);
+ const w=new THREE.Mesh(new THREE.CylinderGeometry(1,1,.5,64),mat.water);w.scale.set(13,1,9.2);w.position.copy(V(cx,.28,cz));site.add(w);
+ const rg=new THREE.IcosahedronGeometry(1,0);for(const[x,z,r]of[[-2.5,76,1.1],[-2,86.5,.9],[24.5,76,1],[24,87,1.2],[11,91.6,.8],[3,71.4,.7]]){const k=new THREE.Mesh(rg,mat.plinth);k.scale.setScalar(r);k.position.copy(V(x,.4,z));k.castShadow=true;site.add(k)}}
+// small garden where the pond used to be: a hedged parterre with four flower beds, a fountain and benches
+{const hedge=S(0x48703a,{roughness:.95}),soil=S(0x5a4330,{roughness:1}),fc=[0xd9467a,0xf2b632,0xf4efe6,0xc8302f].map(c=>S(c,{roughness:.8}));
+ const gx0=-30,gx1=-5,gz0=52,gz1=82,cx=-17.5,cz=67,G=deco,FLW=[];
+ box(G,gx0+1,gx1-1,0,.07,cz-1.6,cz+1.6,mat.pave,false);box(G,cx-1.6,cx+1.6,0,.07,gz0+1,gz1-1,mat.pave,false);box(G,gx1-1,-6,0,.07,cz-1.6,cz+1.6,mat.pave,false);
+ for(const[a,b]of[[gx0,cx-2.2],[cx+2.2,gx1]]){box(G,a,b,0,1.4,gz0,gz0+1,hedge);box(G,a,b,0,1.4,gz1-1,gz1,hedge)}
+ for(const[a,b]of[[gz0,cz-2.2],[cz+2.2,gz1]]){box(G,gx0,gx0+1,0,1.4,a,b,hedge);box(G,gx1-1,gx1,0,1.4,a,b,hedge)}
+ let i=0;for(const[x0,x1]of[[gx0+2,cx-2.6],[cx+2.6,gx1-2]])for(const[z0,z1]of[[gz0+2,cz-2.6],[cz+2.6,gz1-2]]){box(G,x0,x1,0,.45,z0,z1,soil);let k=i++;
+   box(G,x0+.3,x1-.3,.45,.62,z0+.3,z1-.3,hedge);for(let x=x0+.8;x<x1-.5;x+=.9)for(let z=z0+.8;z<z1-.5;z+=.9)FLW.push([x+(Math.sin(x*7.1+z*3.3))*.25,z+(Math.cos(x*5.3-z*2.7))*.25,fc[(Math.abs(Math.floor(x*1.3+z*.7))+k)%4]])}
+ {const ig=new THREE.IcosahedronGeometry(.32,1),im=new THREE.InstancedMesh(ig,S(0xffffff,{roughness:.8}),FLW.length),m4=new THREE.Matrix4(),col=new THREE.Color();
+  FLW.forEach(([x,z,c],n)=>{m4.makeTranslation(...V(x,.78,z).toArray());im.setMatrixAt(n,m4);im.setColorAt(n,col.copy(c.color))});G.add(im)}
+ cyl(G,cx,0,.8,cz,2.6,mat.plinth,40);cyl(G,cx,.8,.86,cz,2.3,mat.water,40);cyl(G,cx,.8,2.6,cz,.35,mat.plinth,14);cyl(G,cx,2.6,2.85,cz,1.1,mat.plinth,24);
+ for(const s of[-1,1]){box(G,cx+s*5.5-1.8,cx+s*5.5+1.8,1,1.25,cz+2.1,cz+2.9,mat.trunk);box(G,cx+s*5.5-1.6,cx+s*5.5+1.6,0,1,cz+2.3,cz+2.7,mat.plinth);
+   box(G,cx+s*5.5-1.8,cx+s*5.5+1.8,1,1.25,cz-2.9,cz-2.1,mat.trunk);box(G,cx+s*5.5-1.6,cx+s*5.5+1.6,0,1,cz-2.7,cz-2.3,mat.plinth)}}
 // tent ground beyond the marriage hall, reached by the east drive
 function tent(x0,x1,z0,z1){box(deco,x0,x1,0,9,z0,z1,mat.tentM);const r=new THREE.Mesh(new THREE.ConeGeometry(Math.SQRT1_2,1,4),mat.tentM);r.rotation.y=Math.PI/4;r.scale.set(x1-x0,5,z1-z0);r.position.copy(V((x0+x1)/2,11.5,(z0+z1)/2));r.castShadow=true;deco.add(r)}
 tent(-30,16,-125,-106);tent(21,40,-124,-108);
@@ -661,7 +674,7 @@ const lamps=[[20,9,25,gG],[6,9,33,gG],[18,9,39,gG],[17,9,7,gG],[30,9,7,gG],[33,9
 // ================= LABELS =================
 const labels=[];
 // every label is a pointer: click it to fly the camera there and frame that spot
-const FRAME={'Front parking':95,'Kitchen complex':55,'Pool + deck':70,'Chill zone':40,'Bar':32,'Barbecue':24,'Showers':24,'Marriage hall':150,'Tent ground':130,'Main gate':75,'Office · reception':65,'Guard · power · CCTV':55,'Front':80,'Pond':55,'Steel roof trusses':110,'Rooftop solar PV':110};
+const FRAME={'Front parking':95,'Kitchen complex':55,'Pool + deck':70,'Chill zone':40,'Bar':32,'Barbecue':24,'Showers':24,'Marriage hall':150,'Tent ground':130,'Main gate':75,'Office · reception':65,'Guard · power · CCTV':55,'Front':80,'Garden':50,'Pond':55,'Steel roof trusses':110,'Rooftop solar PV':110};
 function label(t,sub,x,y,z,lv,cls='',ly){const d=document.createElement('div');d.className='lab '+cls+(lv==='ext'?' ext':'');d.innerHTML='<b>'+t+'</b>'+(sub?'<span>'+sub+'</span>':'');const o=new CSS2DObject(d);o.position.copy(V(x,y,z));scene.add(o);labels.push({o,lv,ly});
   if(lv==='cmp')return;const dist=FRAME[t]||(cls==='sm'?20:lv==='ext'?60:lv==='svc'?40:32);
   d.tabIndex=0;d.setAttribute('role','button');d.setAttribute('aria-label','Zoom to '+t);
@@ -677,7 +690,7 @@ label('Stage','west wall',HX0+8,P+5,SZM,'gf');
 label('Main entrance','east side · front 20%',W+4,20,(EN+D)/2,'ext');
 label('Front','full glass curtain wall',12,30,D+1,'ext');
 label('Marriage hall','single storey · shares back wall',HC,HH+5,-50,'ext');
-label('Main gate','vehicle gate + walk-in gate',38.5,15,PZ1,'ext');label('Guard · power · CCTV','',57.5,14,106,'ext');label('Office · reception','owner’s suite',-22,16,105,'ext');label('Pond','',-17,4,66,'ext');label('Tent ground','',-7,18,-115,'ext');
+label('Main gate','vehicle gate + walk-in gate',38.5,15,PZ1,'ext');label('Guard · power · CCTV','',57.5,14,106,'ext');label('Office · reception','owner’s suite',-22,16,105,'ext');label('Pond','lotus pond',11,4,81,'ext');label('Garden','flower beds · fountain',-17.5,4,67,'ext');label('Tent ground','',-7,18,-115,'ext');
 label('Front parking','2 rows · 18 cars',-6,6,PK+PKD/2,'ext');
 label('Kitchen complex','single storey',-24,15,-164,'ext');label('Pool + deck','',17,5,-160,'ext');
 label('Chill zone','lounge + fire pit',14,12,-139,'ext');label('Bar','',35.5,12,-137,'ext');label('Barbecue','',-3,10,-146.3,'ext');label('Showers','',-3,11,-173.7,'ext');

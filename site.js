@@ -96,7 +96,7 @@ const SHOTS_RAW = [
     [19, 38.5, 6.5, 128, 38.5, 6.5, 100], [23.5, 41.5, 6.5, 113.5, 60, 4.6, 110], [28.5, 43.5, 6.5, 101, 60, 4.6, 100.2],
     [33, 33, 6.2, 106, 0, 6, 105], [39, 6, 6.4, 105.5, -12, 5.5, 105.5], [44, -10.5, 6, 105, -15.5, 4.6, 111.5],
     [49.5, -20.5, 5.8, 105, -24, 4, 113.5], [54.5, -25.6, 5.8, 104.8, -33, 4.2, 100.5],
-    [59.5, -12, 6.2, 105, 6, 6, 101], [64.5, 3, 9, 96, -17, 2, 66], [71, -3, 7, 79, -22, 3, 60],
+    [59.5, -12, 6.2, 105, 6, 6, 101], [64.5, -6, 8.5, 99, 11, 1.5, 80], [71, 1, 12, 75, -18, 1, 65],
     [78, 12, 9, 70, 18, 13, 41], [84, 41, 9.5, 57, 39.5, 8, 37.3], [89, 49, 7, 37.4, 36.5, 7, 37.3],
     [93, 35, 7, 37.3, 24, 5, 32], [98.5, 28, 6.6, 33.5, 20, 3, 26.5], [104.5, 25.5, 5.8, 21.5, 18, 3, 28.5],
   ],
@@ -130,7 +130,7 @@ const CHAPTERS = [
   [0, 'The arrival', 'A walled 30,000 sq ft estate, with parking along the front'],
   [17, 'Through the gate', 'Guard room, power room and surveillance, right of the entrance'],
   [32, 'Reception and owner’s suite', 'Where every booking and arrangement begins'],
-  [58, 'The grounds', 'Lawns, the lotus pond and the glass-fronted house'],
+  [58, 'The grounds', 'Lawns, the lotus pond, the garden and the glass-fronted house'],
   [88, 'Puja and havan hall', 'The ground-floor hall, set for a havan'],
   [105, 'The residences', 'Family rooms, a lounge and the bride getting ready upstairs'],
   [133, 'The ceremony', 'A 5,000 sq ft pillar-free marriage hall'],
@@ -186,7 +186,7 @@ function heroCam(t) {
 const SHOTS = {
   gate: [[60, 16, 178], [38, 9, 118]], hall: [[30, 9, -28], [-4, 7, -49]], mandap: [[6.5, 8.5, -43], [-4.5, 7.5, -49]], puja: [[27.5, 7, 35.5], [20, 3, 27]],
   bride: [[14, 18.5, 31], [4.4, 16.2, 37]], office: [[-9.5, 6.2, 99], [-16, 4.5, 111]], facade: [[32, 8, 92], [18, 12, 41]], pool: [[50, 15, -118], [15, 2, -156]],
-  aerial: [[-120, 175, 120], [10, 0, -30]], gatehouse: [[42, 6.2, 104], [58, 5, 104]], tents: [[22, 12, -92], [-2, 4, -118]], pond: [[2, 7.5, 94], [-17, 1, 66]],
+  aerial: [[-120, 175, 120], [10, 0, -30]], gatehouse: [[42, 6.2, 104], [58, 5, 104]], tents: [[22, 12, -92], [-2, 4, -118]], pond: [[-7, 8, 99], [11, 1, 80]], garden: [[-4, 9, 86], [-18, 1, 64]],
 };
 async function renderStills() {
   const imgs = [...document.querySelectorAll('img[data-shot]')]; if (!imgs.length) return;

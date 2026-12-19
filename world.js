@@ -271,10 +271,21 @@ function car(x,z,c,ry=0){const g=new THREE.Group(),m=S(c,{metalness:.5,roughness
  for(const x of[-31.5,-22.5,-13])win(gH,'x',z0,x,4,p+3,4.5);win(gH,'x',z1,-31.5,2,p+6,2);
  box(gH,x1,x1+1.4,0,.3,101,109,mat.plinth);box(gH,x1,x1+5,h-1.6,h-1.2,100,110,mat.white);
  box(gHR,x0-.5,x1+.5,h,h+.6,z0-.5,z1+.5,mat.white);box(gHR,x0-.6,x1+.6,h+.6,h+.9,z0-.6,z1+.6,mat.cornice);}
-// pond between the complex and the office
-{const e=new THREE.Mesh(new THREE.CylinderGeometry(1,1,.5,48),mat.plinth);e.scale.set(10,1,13.2);e.position.copy(V(-17,.2,66));e.receiveShadow=true;site.add(e);
- const w=new THREE.Mesh(new THREE.CylinderGeometry(1,1,.5,48),mat.water);w.scale.set(9,1,12);w.position.copy(V(-17,.28,66));site.add(w);
- const rg=new THREE.IcosahedronGeometry(1,0);for(const[x,z,r]of[[-26.5,60,1.2],[-25,73,.9],[-8,58,1],[-9,75,1.3],[-17,79,.8]]){const k=new THREE.Mesh(rg,mat.plinth);k.scale.setScalar(r);k.position.copy(V(x,.4,z));k.castShadow=true;site.add(k)}}
+// pond on the front lawn, between the office and the complex's glass front
+{const cx=11,cz=81;const e=new THREE.Mesh(new THREE.CylinderGeometry(1,1,.5,64),mat.plinth);e.scale.set(14,1,10.2);e.position.copy(V(cx,.2,cz));e.receiveShadow=true;site.add(e);
+ const w=new THREE.Mesh(new THREE.CylinderGeometry(1,1,.5,64),mat.water);w.scale.set(13,1,9.2);w.position.copy(V(cx,.28,cz));site.add(w);
+ const rg=new THREE.IcosahedronGeometry(1,0);for(const[x,z,r]of[[-2.5,76,1.1],[-2,86.5,.9],[24.5,76,1],[24,87,1.2],[11,91.6,.8],[3,71.4,.7]]){const k=new THREE.Mesh(rg,mat.plinth);k.scale.setScalar(r);k.position.copy(V(x,.4,z));k.castShadow=true;site.add(k)}}
+// small garden where the pond used to be: a hedged parterre with four flower beds, a fountain and benches
+{const hedge=S(0x48703a,{roughness:.95}),soil=S(0x5a4330,{roughness:1}),fc=[0xd9467a,0xf2b632,0xf4efe6,0xc8302f].map(c=>S(c,{roughness:.8}));
+ const gx0=-30,gx1=-5,gz0=52,gz1=82,cx=-17.5,cz=67,G=deco;
+ box(G,gx0+1,gx1-1,0,.07,cz-1.6,cz+1.6,mat.pave,false);box(G,cx-1.6,cx+1.6,0,.07,gz0+1,gz1-1,mat.pave,false);box(G,gx1-1,-6,0,.07,cz-1.6,cz+1.6,mat.pave,false);
+ for(const[a,b]of[[gx0,cx-2.2],[cx+2.2,gx1]]){box(G,a,b,0,1.4,gz0,gz0+1,hedge);box(G,a,b,0,1.4,gz1-1,gz1,hedge)}
+ for(const[a,b]of[[gz0,cz-2.2],[cz+2.2,gz1]]){box(G,gx0,gx0+1,0,1.4,a,b,hedge);box(G,gx1-1,gx1,0,1.4,a,b,hedge)}
+ let i=0;for(const[x0,x1]of[[gx0+2,cx-2.6],[cx+2.6,gx1-2]])for(const[z0,z1]of[[gz0+2,cz-2.6],[cz+2.6,gz1-2]]){box(G,x0,x1,0,.45,z0,z1,soil);let k=i++;
+   box(G,x0+.3,x1-.3,.45,.62,z0+.3,z1-.3,S(0x3f6b2c,{roughness:.95}))}
+ cyl(G,cx,0,.8,cz,2.6,mat.plinth,40);cyl(G,cx,.8,.86,cz,2.3,mat.water,40);cyl(G,cx,.8,2.6,cz,.35,mat.plinth,14);cyl(G,cx,2.6,2.85,cz,1.1,mat.plinth,24);
+ for(const s of[-1,1]){box(G,cx+s*5.5-1.8,cx+s*5.5+1.8,1,1.25,cz+2.1,cz+2.9,mat.trunk);box(G,cx+s*5.5-1.6,cx+s*5.5+1.6,0,1,cz+2.3,cz+2.7,mat.plinth);
+   box(G,cx+s*5.5-1.8,cx+s*5.5+1.8,1,1.25,cz-2.9,cz-2.1,mat.trunk);box(G,cx+s*5.5-1.6,cx+s*5.5+1.6,0,1,cz-2.7,cz-2.3,mat.plinth)}}
 // tent ground beyond the marriage hall, reached by the east drive
 
 // kitchen complex: single storey in the north-west corner, its glass front facing the pool
