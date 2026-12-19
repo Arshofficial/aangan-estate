@@ -121,6 +121,7 @@ figure.ready .ph img{opacity:1}.card:hover .ph img{transform:scale(1.03)}
 .rail img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s}.rail figure.ready img{opacity:1}
 .rail figure:last-child{order:0}@media (max-width:760px){.rail figure:last-child{order:-1}}
 .rail figcaption{padding:10px 2px 0;color:var(--soft);font-size:15px}
+.rail figure.rd .ph{position:relative}.rail figure.rd .ph::after{content:"Detailed render";position:absolute;left:12px;top:12px;font:600 12px Manrope,sans-serif;letter-spacing:.02em;color:#fff;background:rgba(20,10,12,.55);backdrop-filter:blur(6px);padding:5px 10px;border-radius:999px}
 .nav2{display:flex;gap:10px}.nav2 button{background:var(--panel);color:var(--ink);border:1px solid var(--line);width:48px;padding:0;justify-content:center}
 
 /* visit */
@@ -411,7 +412,10 @@ footer a{opacity:.85}
   document.getElementById('events').innerHTML = EVENTS.map(e => `<div class="ev"><h3>${e[0]}</h3><span class="cap">${e[1]}</span><p>${e[2]}</p><div class="bars"><i style="width:${Math.round(e[3] / 1.2)}%"></i></div></div>`).join('');
   const GAL = [['aerial', 'The estate from above at dusk'], ['gate', 'The floral gate and front parking'], ['gatehouse', 'Guard, power and surveillance rooms'], ['office', 'Reception'], ['pond', 'The lotus pond on the front lawn'], ['garden', 'The flower garden and fountain'], ['facade', 'The forecourt and glass facade'], ['puja', 'Havan in the puja hall'], ['bride', 'Getting ready upstairs'], ['hall', 'The marriage hall'], ['mandap', 'Pheras under the mandap'], ['tents', 'The tent ground'], ['pool', 'Pool deck, bar and kitchen']];
   const rail = document.getElementById('rail');
-  rail.innerHTML = GAL.map(g => `<figure><div class="ph"><img data-shot="${g[0]}" alt="${g[1]}"></div><figcaption>${g[1]}</figcaption></figure>`).join('');
+  // detailed path-traced renders first (made in Blender from the same model), then the live stills
+  const RENDERS = [['r1-entrance', 'The glass front and east entrance'], ['r3-hall', 'The marriage hall set for the pheras'], ['r4-aerial-golden', 'The estate at golden hour'], ['r6-aerial-night', 'Wedding night: the lights come on'], ['r5-aerial-site', 'The whole 100′ × 300′ plot'], ['r2-forecourt', 'The forecourt and palms']];
+  rail.innerHTML = RENDERS.map(([f, t]) => `<figure class="rd ready"><div class="ph"><img src="renders/${f}-1600.jpg" srcset="renders/${f}-800.jpg 800w, renders/${f}-1600.jpg 1600w" sizes="(max-width:760px) 78vw, 560px" alt="${t}" loading="lazy" decoding="async"></div><figcaption>${t}</figcaption></figure>`).join('')
+    + GAL.map(g => `<figure><div class="ph"><img data-shot="${g[0]}" alt="${g[1]}"></div><figcaption>${g[1]}</figcaption></figure>`).join('');
   const go = d => { const w = rail.firstElementChild.getBoundingClientRect().width + 16; rail.scrollBy({ left: d * w, behavior: 'smooth' }); };
   document.getElementById('gprev').onclick = () => go(-1); document.getElementById('gnext').onclick = () => go(1);
   rail.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') go(-1); if (e.key === 'ArrowRight') go(1); }); rail.tabIndex = 0;

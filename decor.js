@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 
 export function dressWorld(c) {
-  const { V, mat, S, box, cyl, seg, sign, gG, gF, gH, site, deco, W, D, P, C1, C2, F2, HX0, HX1, HZ0, HH, PX0, PX1, PZ0, PZ1, SZ0, SZ1, SZM, sx, sd: SD, EN, PK, PKD } = c;
+  const { V, mat, S, box, cyl, seg, sign, gG, gF, gH, site, deco, W, D, P, C1, C2, F2, HX0, HX1, HZ0, HH, PX0, PX1, PZ0, PZ1, BX, SZ0, SZ1, SZM, sx, sd: SD, EN, PK, PKD } = c;
   const pp = c.people;
   let sd = 5; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
   const live = [], anim = [], lights = {};
@@ -112,19 +112,19 @@ export function dressWorld(c) {
   palm(21, 124, 0.8);
   // garden: clipped balls at the hedge corners and path ends, roses in the beds, lanterns along the paths
   for (const [x, z] of [[-29.5, 52.5], [-5.5, 52.5], [-29.5, 81.5], [-5.5, 81.5], [-20, 52.5], [-15, 52.5], [-20, 81.5], [-15, 81.5], [-29.5, 64.5], [-29.5, 69.5], [-5.5, 64.5], [-5.5, 69.5]]) shrub(x, z, 1.25);
-  for (let x = -4; x < 34; x += 3.2) shrub(x, 43.6, 1.2);
-  for (let z = HZ0 + 5; z < -5; z += 4.5) shrub(HX0 - 2.2, z, 1.3);
+  V.bx = BX; for (let x = -4; x < 34; x += 3.2) shrub(x, 43.6, 1.2);
+  for (let z = HZ0 + 5; z < -5; z += 4.5) shrub(HX0 - 2.2, z, 1.3); V.bx = 0;
   for (let x = PX0 + 3; x < -8; x += 3.5) shrub(x, PZ1 - 2.2, 1.3);
   for (let x = PX0 + 2; x < PX1 - 2; x += 3.3) if (x < 40 || x > 44) shrub(x, PZ0 + 2.2, 1.4);
 
   // ---------- instanced flowers and fairy lights (collected, built at the end)
   const FL = [], LB = [];
   const C = { mar: 0xf29a1f, yel: 0xf7c22e, red: 0xc8102e, wht: 0xfdfbf3, pnk: 0xe86a92, ros: 0xb0123a, grn: 0x3f7a2b, org: 0xe8641a };
-  const fl = (x, y, z, col, s = 1) => FL.push([x, y, z, col, s]);
+  const fl = (x, y, z, col, s = 1) => FL.push([x + V.bx, y, z, col, s]);
   function garland(a, b, sag, cols, step = 0.26, s = 1) { const L = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), n = Math.max(2, Math.round(L / step)); for (let i = 0; i <= n; i++) { const u = i / n; fl(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u - sag * 4 * u * (1 - u), a[2] + (b[2] - a[2]) * u, cols[i % cols.length], s); } }
   function strand(x, y, z, len, cols, step = 0.26) { for (let k = 0; k * step < len; k++) fl(x, y - k * step, z, cols[k % cols.length], 0.9); }
   function ball(x, y, z, rad, cols, n = 60) { for (let i = 0; i < n; i++) { const u = r() * 2 - 1, a = r() * 6.28, q = Math.sqrt(1 - u * u); fl(x + q * Math.cos(a) * rad, y + u * rad, z + q * Math.sin(a) * rad, cols[i % cols.length], 1.1); } }
-  function lights_(a, b, sag, step = 1.05) { const L = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), n = Math.max(2, Math.round(L / step)); for (let i = 0; i <= n; i++) { const u = i / n; LB.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u - sag * 4 * u * (1 - u), a[2] + (b[2] - a[2]) * u]); } }
+  function lights_(a, b, sag, step = 1.05) { const L = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), n = Math.max(2, Math.round(L / step)); for (let i = 0; i <= n; i++) { const u = i / n; LB.push([a[0] + (b[0] - a[0]) * u + V.bx, a[1] + (b[1] - a[1]) * u - sag * 4 * u * (1 - u), a[2] + (b[2] - a[2]) * u]); } }
   function lamp(x, z, h = 11) { cyl(deco, x, 0, h, z, 0.14, dark, 8); box(deco, x - 0.45, x + 0.45, h, h + 1.3, z - 0.45, z + 0.45, lantern, false); box(deco, x - 0.6, x + 0.6, h + 1.3, h + 1.55, z - 0.6, z + 0.6, dark); }
   function urn(x, z, y = 0) { cyl(deco, x, y, y + 2.6, z, 0.9, brass, 18); ball(x, y + 3.4, z, 1.1, [C.mar, C.yel, C.red], 34); }
 
@@ -141,7 +141,8 @@ export function dressWorld(c) {
   // parking lot lights
   for (let x = PX0 + 6; x < PX1; x += 22) lamp(x, PK + PKD + 1.5, 14);
 
-  // ---------- forecourt canopy of lights from the parapet, the facade toran and entrance
+  // ---------- forecourt canopy of lights from the parapet, the facade toran and entrance (moves with the block)
+  V.bx = BX;
   for (let x = 1; x < 36; x += 3.5) { lights_([x, 26.6, D + 0.5], [x + 1.5, 13.5, 61.5], 2.2); }
   for (let x = 0; x <= 56; x += 8) lamp(x, 62, 13);
   for (let x = 40; x < 56; x += 4) lights_([x, 13.5, 46], [x + 2, 13.5, 61.5], 1.4);
@@ -159,9 +160,10 @@ export function dressWorld(c) {
 
   // ---------- east drive to the hall: lights and the hall's fairy-light facade
   for (let z = 40; z > -92; z -= 16) { lamp(43, z, 12); lights_([43, 12.6, z], [58.6, 12.6, z - 8], 1.6); lights_([58.6, 12.6, z - 8], [43, 12.6, z - 16], 1.6); }
-  for (let z = HZ0 + 1.5; z < -1; z += 2.4) { if ((z > -49 && z < -39) || (z > -11 && z < -1)) continue; for (let y = HH + 2.4; y > 4; y -= 1.15) LB.push([HX1 + 0.45, y, z]); }
+  for (let z = HZ0 + 1.5; z < -1; z += 2.4) { if ((z > -49 && z < -39) || (z > -11 && z < -1)) continue; for (let y = HH + 2.4; y > 4; y -= 1.15) LB.push([HX1 + 0.45 + V.bx, y, z]); }
   for (const [z0, z1] of [[-48, -40], [-10, -2]]) { for (let z = z0; z < z1; z += 2) garland([HX1 + 0.6, P + 9.3, z], [HX1 + 0.6, P + 9.3, z + 2], 0.7, [C.mar, C.red, C.yel]); urn(HX1 + 6.5, z0 - 1.8); urn(HX1 + 6.5, z1 + 1.8); }
 
+  V.bx = 0;
   // ---------- pond with lotus and floating diyas
   for (let i = 0; i < 34; i++) { const a = r() * 6.28, d = Math.sqrt(r()); const x = 11 + Math.cos(a) * 10.5 * d, z = 81 + Math.sin(a) * 7.2 * d; if (i % 3) { fl(x, 0.66, z, i % 2 ? C.pnk : C.wht, 2.6); fl(x + 0.6, 0.56, z, C.grn, 4); } else { cyl(deco, x, 0.5, 0.75, z, 0.35, brass, 10); box(deco, x - 0.12, x + 0.12, 0.75, 1.15, z - 0.12, z + 0.12, lantern, false); } }
   for (let a = 0; a < 6.28; a += 0.26) { const x = 11 + Math.cos(a) * 15.2, z = 81 + Math.sin(a) * 11.2; box(deco, x - 0.2, x + 0.2, 0, 1.2, z - 0.2, z + 0.2, lantern, false); }
@@ -201,6 +203,7 @@ export function dressWorld(c) {
   plant(-28.2, 108.5);
   for (const [x, z] of [[-13, 98], [-13, 112], [-22.5, 98], [-22.5, 112], [-31.5, 100]]) box(gH, x - 1.6, x + 1.6, 11.75, 11.85, z - 1.6, z + 1.6, panelGlow, false);
 
+  V.bx = BX;
   // ---------- ground floor: the puja hall set for a havan
   const K = [20, 27];
   for (const [a, b, cc, d] of [[-1.6, 1.6, -1.6, -1.2], [-1.6, 1.6, 1.2, 1.6], [-1.6, -1.2, -1.2, 1.2], [1.2, 1.6, -1.2, 1.2]]) box(gG, K[0] + a, K[0] + b, P, P + 0.9, K[1] + cc, K[1] + d, brick);
@@ -262,6 +265,7 @@ export function dressWorld(c) {
   for (const [a, b] of [[-1.2, -0.8], [0.8, 1.2]]) for (const [cc, d] of [[-1.2, 1.2]]) { box(deco, MX + a, MX + b, MY, MY + 0.8, SZM + cc, SZM + d, brass); box(deco, MX + cc, MX + d, MY, MY + 0.8, SZM + a, SZM + b, brass); }
   for (const [x, z] of [[-1, SZM - 11], [-1, SZM + 11], [7.5, SZ0 + 3], [7.5, SZ1 - 3]]) box(deco, x - 1.5, x + 1.5, MY, MY + 1.6, z - 2.5, z + 2.5, velvet);
 
+  V.bx = 0;
   // ---------- kitchen, pool, bar: life at the north end
   for (const [x, z] of [[-30.8, -172.5]]) box(gH, x - 1.8, x + 1.8, 10.4, 10.5, z - 1.8, z + 1.8, panelGlow, false);
   for (const [x, z, h] of [[-34, -177.1, 3.6], [-31.5, -177.1, 3.6], [-29, -177.1, 3.6]]) { cyl(deco, x, h, h + 1.1, z, 0.6, steel, 14); }
@@ -284,7 +288,7 @@ export function dressWorld(c) {
     for (let x = xm - cl / 2 + 1.5; x < xm + cl / 2 - 1; x += 3) cyl(deco, x, 3, 3.9, z0 + 4.25, 0.75, steel, 16);
     return { xm, zm, cl };
   }
-  const TA = tent(-30, 16, -88, -68), TB = tent(21, 40, -87, -70);
+  const TA = tent(-30, 4, -88, -68), TB = tent(8, 30, -87, -70);   // clear of the east drive (x 33.5+)
 
   // ---------- a few cars driving past on the public road
   function carMesh(col) {
@@ -307,21 +311,23 @@ export function dressWorld(c) {
     anim.push(t => { for (const f of fs) { const k = f.userData.k, s_ = f.userData.s; f.scale.set(s_ * (0.8 + 0.2 * Math.sin(t * 13 + k)), s_ * (0.8 + 0.45 * Math.abs(Math.sin(t * 9.7 + k * 2))), s_ * (0.8 + 0.2 * Math.cos(t * 11 + k))); f.rotation.y = t * 2 + k; } if (L) L.intensity = light * (0.8 + 0.2 * Math.sin(t * 17) * Math.sin(t * 7.3)); });
     return L;
   }
-  lights.havan = fire(K[0], P + 0.4, K[1], 1.4, 140);
-  lights.agni = fire(MX, MY + 0.8, SZM, 0.9, 90);
+  V.bx = BX; lights.havan = fire(K[0], P + 0.4, K[1], 1.4, 140);
+  lights.agni = fire(MX, MY + 0.8, SZM, 0.9, 90); V.bx = 0;
   fire(24, 1.9, -138.5, 1.1, 0);
   // hall and stage light
+  V.bx = BX;
   for (const [x, z] of [[18, -20], [26, -44]]) { const L = new THREE.PointLight(0xffd4a0, 900, 0, 2); L.position.copy(V(x, HH - 2.5, z)); live.push(L); }
   { const s_ = new THREE.SpotLight(0xfff0dc, 2600, 0, 0.42, 0.55, 2); s_.position.copy(V(22, HH - 1, SZM)); s_.target.position.copy(V(MX, MY + 2, SZM)); live.push(s_, s_.target); lights.stage = s_; }
 
   // ---------- petal shower over the mandap
   { const n = c.mobile ? 160 : 320, g = new THREE.PlaneGeometry(0.32, 0.22), m = new THREE.MeshStandardMaterial({ color: 0xffffff, side: THREE.DoubleSide, roughness: 0.7 });
     const im = new THREE.InstancedMesh(g, m, n), st = [], m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), s1 = new THREE.Vector3(1, 1, 1), col = new THREE.Color();
-    for (let i = 0; i < n; i++) { st.push([MX - 7 + r() * 18, MY + r() * 9, SZM - 7 + r() * 14, r() * 10, 0.6 + r() * 0.8]); im.setColorAt(i, col.set([C.ros, C.red, C.mar, C.pnk, C.yel][i % 5])); }
+    for (let i = 0; i < n; i++) { st.push([MX - 7 + r() * 18 + V.bx, MY + r() * 9, SZM - 7 + r() * 14, r() * 10, 0.6 + r() * 0.8]); im.setColorAt(i, col.set([C.ros, C.red, C.mar, C.pnk, C.yel][i % 5])); }
     im.frustumCulled = false; live.push(im);
     anim.push((t, dt) => { for (let i = 0; i < n; i++) { const p = st[i]; p[1] -= p[4] * dt; if (p[1] < MY - 0.2) { p[1] = MY + 9; } e.set(t * 2 + p[3], t * 1.3 + p[3], t + p[3] * 2); q.setFromEuler(e); v.copy(V(p[0] + Math.sin(t + p[3]) * 0.6, p[1], p[2] + Math.cos(t * 0.8 + p[3]) * 0.6)); m4.compose(v, q, s1); im.setMatrixAt(i, m4); } im.instanceMatrix.needsUpdate = true; });
   }
 
+  V.bx = 0;
   // ---------- people
   const A = pp.add;
   // gate and gatehouse
@@ -333,19 +339,21 @@ export function dressWorld(c) {
   A({ kind: 'staff', x: 41, z: 127, ry: Math.PI, act: 'talk' }); A({ kind: 'staff', x: 34, z: 130, ry: 2.5, act: 'idle' });
   // guests walking in from the parking and the gate, along the road and forecourt
   for (let i = 0; i < 10; i++) A({ kind: ['woman', 'man', 'woman', 'elder', 'child', 'man', 'woman', 'girl', 'man', 'woman'][i], path: [[36.5, 128], [36.5, 72], [30, 57], [12, 53], [20, 58], [41, 64], [41, 128], [20, 140], [12, 138], [30, 131]], speed: i === 4 || i === 7 ? 3.8 : 3, ph: i * 9.3 });
-  for (let i = 0; i < 6; i++) A({ kind: i % 2 ? 'man' : 'woman', path: [[51, 44], [51, -58], [47.5, -58], [47.5, 44]], speed: 3, ph: i * 13 });
-  for (let i = 0; i < 2; i++) A({ kind: 'waiter', act: 'tray', path: [[0, 49], [32, 49], [32, 58], [0, 58]], speed: 2.4, ph: i * 18 });
+  V.bx = BX; for (let i = 0; i < 6; i++) A({ kind: i % 2 ? 'man' : 'woman', path: [[51, 44], [51, -58], [47.5, -58], [47.5, 44]], speed: 3, ph: i * 13 });
+  for (let i = 0; i < 2; i++) A({ kind: 'waiter', act: 'tray', path: [[0, 49], [32, 49], [32, 58], [0, 58]], speed: 2.4, ph: i * 18 }); V.bx = 0;
   // lawn groups by the pond and front lawn
   pp.circle(11, 66.4, 4, 2.4); pp.circle(-1, 95.5, 3, 2.1); pp.circle(-33, 86, 5, 3.1); pp.circle(22, 96, 3, 2.2); pp.circle(-33.5, 48, 4, 2.4);
   for (const [x, z] of [[-23, 69.6], [-12, 69.6]]) for (const dx of [-0.7, 0.7]) A({ kind: dx < 0 ? 'elder' : 'woman', x: x + dx, z, y: 1, ry: Math.PI, pose: 'sit', act: 'talk' });
   for (let i = 0; i < 2; i++) A({ kind: i ? 'man' : 'woman', path: [[-17.5, 54], [-17.5, 80], [-8, 67], [-27, 67]], speed: 2.2, ph: i * 11 });
   for (let i = 0; i < 3; i++) A({ kind: i ? 'child' : 'girl', act: 'run', speed: 7.5, ph: i * 5, path: [...Array(16)].map((_, k) => [11 + Math.cos(k / 16 * 6.28) * 16.6, 81 + Math.sin(k / 16 * 6.28) * 12.6]) });
   // family photo on the forecourt in front of the glass facade
+  V.bx = BX;
   A({ kind: 'photo', x: 18, z: 57, ry: Math.PI, act: 'photo' });
   for (const [x, k] of [[15, 'elder'], [16.6, 'woman'], [18.2, 'man'], [19.8, 'woman'], [21.4, 'man'], [17.4, 'child']]) A({ kind: k, x, z: k === 'child' ? 49.6 : 48.4, ry: 0, act: 'idle' });
   // dhol and dancers by the entrance
   A({ kind: 'man', x: 46, z: 50, ry: -1.2, act: 'dance', prop: 'dhol', c: { top: '#d94a1e' } });
   for (let i = 0; i < 7; i++) { const a = i / 7 * 6.28; A({ kind: i % 2 ? 'man' : 'woman', x: 50 + Math.cos(a) * 4, z: 52 + Math.sin(a) * 4, ry: face(50 + Math.cos(a) * 4, 52 + Math.sin(a) * 4, 50, 52), act: 'dance', ph: i * 1.7 }); }
+  V.bx = 0;
   // reception, office and suite
   A({ kind: 'staff', fem: true, pose: 'sit', x: -16.6, z: 111.5, ry: Math.PI / 2, y: 0.6, act: 'work', c: { top: '#7a1f2b' } });
   A({ kind: 'man', x: -11.6, z: 111.8, ry: -Math.PI / 2, y: 0.6, act: 'talk' }); A({ kind: 'woman', x: -11.4, z: 110, ry: -Math.PI / 2 + 0.3, y: 0.6, act: 'idle' });
@@ -355,6 +363,7 @@ export function dressWorld(c) {
   A({ kind: 'man', pose: 'sit', x: -34.5, z: 100, ry: Math.PI / 2, y: 0.6, act: 'talk', c: { top: '#1f2a3a', low: '#1f2a3a' } });
   A({ kind: 'man', pose: 'sit', x: -29.6, z: 98.8, ry: -Math.PI / 2, y: 0.6, act: 'idle' }); A({ kind: 'woman', pose: 'sit', x: -29.6, z: 101.6, ry: -Math.PI / 2, y: 0.6, act: 'talk' });
   // puja hall: priest, couple and family round the havan
+  V.bx = BX;
   A({ kind: 'priest', pose: 'floor', x: K[0], z: K[1] - 3.4, y: P, ry: 0, act: 'offer' });
   A({ kind: 'man', pose: 'floor', x: K[0] - 1, z: K[1] + 3.3, y: P, ry: Math.PI, act: 'offer', c: { top: '#f1e3c6' } }); A({ kind: 'woman', pose: 'floor', x: K[0] + 1, z: K[1] + 3.3, y: P, ry: Math.PI, act: 'pray', c: { top: '#c2185b', low: '#c2185b' } });
   for (const [x, z] of [[K[0] - 3.6, K[1] + 1.2], [K[0] - 3.6, K[1] - 1.2], [K[0] + 3.6, K[1] + 1.2], [K[0] + 3.6, K[1] - 1.2]]) A({ kind: r() < 0.5 ? 'woman' : 'elder', pose: 'floor', x, z, y: P, ry: face(x, z, K[0], K[1]), act: 'pray' });
@@ -377,6 +386,7 @@ export function dressWorld(c) {
   A({ kind: 'photo', x: 15.6, z: SZM + 3.5, y: P, ry: -Math.PI / 2 - 0.3, act: 'photo' }); A({ kind: 'photo', x: 7.6, z: SZM - 10.5, y: MY, ry: -1.1, act: 'photo' });
   for (let i = 0; i < 16; i++) { const x = 10.8 + r() * 3, z = SZM + (i % 2 ? 1 : -1) * (5.6 + r() * 8.5); A({ kind: r() < 0.55 ? 'woman' : r() < 0.2 ? 'child' : 'man', x, z, y: P, ry: face(x, z, MX, SZM) + (r() - 0.5) * 0.4, act: r() < 0.5 ? 'clap' : 'idle' }); }
   for (let i = 0; i < 4; i++) A({ kind: 'waiter', act: 'tray', path: [[24.5, -48], [24.5, -4], [35.2, -4], [35.2, -48]], speed: 2.2, ph: i * 24, y: P });
+  V.bx = 0;
   // north end: chefs, bar, chill zone, pool, tents
   for (const [x, z, ry] of [[-31, -175.3, Math.PI], [-34, -171.7, -Math.PI / 2], [-26.6, -171.7, Math.PI / 2]]) A({ kind: 'chef', x, z, y: 0.6, ry, act: 'cook' });
   A({ kind: 'staff', x: 35.5, z: -136, y: 0.6, ry: Math.PI, act: 'work', c: { top: '#1b1b1b' } });

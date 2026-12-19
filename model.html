@@ -122,6 +122,18 @@ button:focus-visible,a:focus-visible,.lab:focus-visible{outline:2px solid var(--
   .lab{font-size:11.5px;padding:3px 8px}.lab b{font-size:11.5px}.lab span{display:none}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+#load .errR{margin-top:14px;height:42px;padding:0 18px;border-radius:999px;background:#7a1f2b;color:#fff;font:600 14px Manrope,sans-serif}
+#rend{position:fixed;inset:0;z-index:1000;background:#0c0a0b;display:none;flex-direction:column}
+#rend.open{display:flex}
+#rend .rtop{display:flex;align-items:center;gap:12px;padding:max(14px,env(safe-area-inset-top)) 16px 10px;color:#fff}
+#rend .rtop>div{flex:1;min-width:0}#rend .rtop b{display:block;font:400 22px/1.15 Marcellus,Georgia,serif}#rend .rtop span{display:block;color:rgba(255,255,255,.6);font-size:13px;margin-top:2px}
+#rend .rtrack{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}#rend .rtrack::-webkit-scrollbar{display:none}
+#rend figure{flex:0 0 100%;margin:0;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 clamp(8px,4vw,56px)}
+#rend img{max-width:100%;max-height:calc(100vh - 170px);border-radius:12px;object-fit:contain;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+#rend figcaption{color:rgba(255,255,255,.85);font-size:14.5px;margin-top:12px;text-align:center}
+#rend .rnav{display:flex;justify-content:center;gap:10px;padding:10px 0 max(16px,env(safe-area-inset-bottom))}
+#rend .rnav button{width:44px;height:44px;border-radius:999px;background:rgba(255,255,255,.1);color:#fff;font-size:22px}
+#rend .rnav button:hover{background:rgba(255,255,255,.18)}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -138,6 +150,7 @@ button:focus-visible,a:focus-visible,.lab:focus-visible{outline:2px solid var(--
     <div class="tools glass" role="toolbar" aria-label="Model tools">
       <button class="ib" id="reset" title="Reset view" aria-label="Reset view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
       <button class="ib on" id="lab" title="Labels (L)" aria-label="Show labels"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg></button>
+      <button class="ib" id="rendBtn" title="Detailed renders (R)" aria-label="Detailed renders" aria-controls="rend"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></button>
       <button class="ib" id="night" title="Night (N)" aria-label="Night lighting"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
       <button class="ib" id="infoBtn" title="About this model (I)" aria-label="About this model" aria-controls="info" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5M12 8h.01"/></svg></button>
     </div>
@@ -175,6 +188,7 @@ button:focus-visible,a:focus-visible,.lab:focus-visible{outline:2px solid var(--
       <li>Directions follow your description: the main-entrance side is East, so the hall's far end is North and its long wall opposite the entrance is West. The compass letters on the hand sketch differ.</li><li>Main entrance is on the East side in the front 20% of the depth, opening into a foyer at the foot of the stair. Behind it a plain wall covers the stair and the store.</li>
       <li>East side glazing (front 40%) is on the first floor and parapet. On the ground floor that stretch is the entrance plus wall.</li>
       <li>The back wall is shared with the 40′ × 60′ marriage hall. Its east wall runs in line with the block's, it is column-free and about 15′ high, the stage runs along the west wall, and its entrances are on the east wall, the first one right where the hall starts. Ground-floor back windows are dropped. First-floor back windows sit above the hall roof.</li>
+      <li>Placement in the 100′-wide plot: the marriage hall and complex sit 25′ from the west boundary wall and 35′ from the east wall, where the east drive, entrance and hall doors are.</li>
       <li>Site: main gate at the east end of the front wall (vehicle gate + walk-in gate). Along the east wall as you enter: guard room (5′), power room, surveillance room, with the DG set beside them. The road splits to the complex (and on past the hall to the tent ground) and west to the office, reception and owner’s suite in the south-west corner, which has 2 parking spaces. A lotus pond sits on the front lawn between the office and the glass front of the complex, and a small hedged garden with flower beds, a fountain and benches lies west of it, between the office and the hall.</li>
       <li>Front parking, worked out for the 30′ strip between the compound wall and the road, along the 100′ frontage. The 20′ vehicle-gate mouth and the walk-in path stay clear, which leaves 67′ west of the gate and 8′6″ east of the walk-in gate, so 9 stalls fit per row at 8′2″ wide.<br>
         • Standard stalls (8′2″ × 16′5″) fit only 1 row in 30′: <b>9 cars</b>, with 13′7″ left as a footpath or drop-off lane.<br>
@@ -211,7 +225,7 @@ button:focus-visible,a:focus-visible,.lab:focus-visible{outline:2px solid var(--
 
 <script>
 addEventListener('error',e=>{const l=document.getElementById('load');if(!l)return;const m=e.message||'network error';
-if(/webgl/i.test(m))l.innerHTML='<div class="err"><b>Your browser has 3D graphics (WebGL) turned off, so the model can’t be drawn.</b><ol><li>Chrome: open <code>chrome://settings/system</code>, turn on “Use graphics acceleration when available”, then click Relaunch.</li><li>If Chrome shows “Relaunch to update”, relaunch it first.</li><li>Still blank? Open <code>chrome://gpu</code> and check that WebGL says “Hardware accelerated”, or try Safari.</li></ol></div>';
+if(/webgl/i.test(m))l.innerHTML='<div class="err"><b>Your browser has 3D graphics (WebGL) turned off, so the model can’t be drawn.</b><ol><li>Chrome: open <code>chrome://settings/system</code>, turn on “Use graphics acceleration when available”, then click Relaunch.</li><li>If Chrome shows “Relaunch to update”, relaunch it first.</li><li>Still blank? Open <code>chrome://gpu</code> and check that WebGL says “Hardware accelerated”, or try Safari.</li></ol><button type="button" class="errR" onclick="document.getElementById(\'rendBtn\').click()">See the detailed renders instead</button></div>';
 else l.textContent='The 3D model could not load: '+m;});
 </script>
 <script type="module">
@@ -226,9 +240,12 @@ const GN=D*0.6;          // north glazing starts here (front 40% of depth)
 const EN=D*0.8;          // main entrance: front 20% of depth on the north side
 const SC=20.5;           // stair core x30–36.5, z SC–EN ; store z14–SC ; foyer z EN–D
 const HX0=-3.5,HX1=36.5,HZ0=-60,HH=15;    // marriage hall 40' × 60' behind (z −60 → 0), east wall flush with the block
-const PX0=-38.5,PX1=61.5,PZ0=-179.25,PZ1=120.75; // plot 100' × 300', complex centred
+const PX0=-38.5,PX1=61.5,PZ0=-179.25,PZ1=120.75; // plot 100' × 300'; the hall + complex block is placed BX feet west (see below)
 const OX=W/2,OZ=D/2;
-const V=(x,y,z)=>new THREE.Vector3(x-OX,y,z-OZ);
+// The hall + complex block sits BX feet off its drawn plan position inside the plot (west margin 25', east margin 35').
+// V.bx shifts whatever is placed while it is set; V.warp (services, lights, labels) shifts by zone: inside the block's zone → BX, else 0.
+const BX=-10,ZONE=(x,z)=>(x>=-9&&x<=58&&z>=-130&&z<=76)?BX:0;
+const V=(x,y,z)=>new THREE.Vector3(x-OX+(V.warp?V.warp(x,z):V.bx),y,z-OZ);V.bx=0;V.warp=null;
 
 const app=document.getElementById('app'),canvas=document.getElementById('c');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
@@ -294,7 +311,7 @@ scene.add(gG,gF,gR,gH,gHR,site,deco);
 
 function box(g,x0,x1,y0,y1,z0,z1,m,cast=true){
   const o=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),m);
-  o.position.set((x0+x1)/2-OX,(y0+y1)/2,(z0+z1)/2-OZ);o.castShadow=cast;o.receiveShadow=true;g.add(o);return o;
+  o.position.set((x0+x1)/2-OX+(V.warp?V.warp((x0+x1)/2,(z0+z1)/2):V.bx),(y0+y1)/2,(z0+z1)/2-OZ);o.castShadow=cast;o.receiveShadow=true;g.add(o);return o;
 }
 function piece(g,ax,f,p,q,b,c,m,th,cast=true){if(q-p<.01||c-b<.01)return;return ax==='x'?box(g,p,q,b,c,f-th/2,f+th/2,m,cast):box(g,f-th/2,f+th/2,b,c,p,q,m,cast)}
 // wall along an axis ('x' runs along x at z=f; 'z' runs along z at x=f). Gaps are door openings with a lintel at `head`.
@@ -344,8 +361,9 @@ function sign(g,text,w,h,x,y,z,ry,bg,fg){const c=document.createElement('canvas'
   k.fillStyle=fg;k.font='600 '+Math.round(c.height*.58)+'px "Inter Tight", Inter, sans-serif';k.textAlign='center';k.textBaseline='middle';k.fillText(text,256,c.height*.53);
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:t,roughness:.6}));m.position.copy(V(x,y,z));m.rotation.y=ry;g.add(m);return m}
 function bulbs(grp,pts){const im=new THREE.InstancedMesh(new THREE.SphereGeometry(.13,8,6),mat.bulb,pts.length),m=new THREE.Matrix4();
-  pts.forEach((p,i)=>{m.makeTranslation(p[0]-OX,p[1],p[2]-OZ);im.setMatrixAt(i,m)});grp.add(im)}
+  pts.forEach((p,i)=>{m.makeTranslation(p[0]-OX+V.bx,p[1],p[2]-OZ);im.setMatrixAt(i,m)});grp.add(im)}
 
+V.bx=BX;   // ---- the building block (complex + marriage hall)
 // ================= GROUND FLOOR =================
 box(gG,0,W,0,P,0,D,mat.plinth);
 box(gG,0,W,P,P+.02,0,D,mat.floorIn,false);
@@ -462,14 +480,15 @@ for(let k=0;k<4;k++){const p=new THREE.Mesh(new THREE.BoxGeometry(22,.15,6),mat.
 for(const z of[-14,-30,-46]){const u=box(gHR,26,32,HH+.75,HH+4.5,z-2.5,z+2.5,mat.cloth);u.userData.keep=1;const f=cyl(gHR,29,HH+4.5,HH+4.6,z,1.6,mat.alum);f.userData.keep=1}
 {const t=cyl(gHR,30,HH+.75,HH+4.75,-55,2,mat.tankM);t.userData.keep=1}
 
+V.bx=0;
 // ================= SITE: 100' × 300' plot =================
 const plane=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000),mat.earth);plane.rotation.x=-Math.PI/2;plane.position.y=-.05;plane.receiveShadow=true;site.add(plane);
 box(site,PX0,PX1,0,.02,PZ0,PZ1,mat.grass,false);
 box(site,28.5,48.5,0,.06,62,PZ1,mat.pave,false);             // road in from the main gate (east end of the front wall)
 box(site,-6,28.5,0,.06,100,112,mat.pave,false);              // branch west to the reception
 box(site,-6,8,0,.07,94,118,mat.pave,false);for(const z of[94.2,106,117.8])box(site,-6,8,.07,.1,z-.2,z+.2,mat.stripe,false); // 2-car reception parking
-box(site,-6,58,0,.06,44.5,62,mat.pave,false);                 // forecourt
-box(site,43.5,58,0,.06,-92,44.5,mat.pave,false);            // east drive past the entrance and hall doors to the tent ground
+box(site,-16,58,0,.06,44.5,62,mat.pave,false);                // forecourt, across the front of the block and over to the gate road
+V.bx=BX;box(site,43.5,58,0,.06,-92,44.5,mat.pave,false);V.bx=0; // east drive past the entrance and hall doors to the tent ground (keeps to the block)
 // open car parking on the 30' strip between the compound wall and the road:
 // 2 rows of 90° stalls, 8'2" × 14'9" each (tandem, so the back row is valet / event-marshalled), gate mouth and walk-in path kept clear
 const PK=PZ1+.7,PKD=29.5,SW=8.2,PKA=[...Array(8)].map((_,i)=>PX0+i*SW),PKB=[53.3];
@@ -538,7 +557,7 @@ function car(x,z,c,ry=0){const g=new THREE.Group(),m=S(c,{metalness:.5,roughness
    box(G,cx+s*5.5-1.8,cx+s*5.5+1.8,1,1.25,cz-2.9,cz-2.1,mat.trunk);box(G,cx+s*5.5-1.6,cx+s*5.5+1.6,0,1,cz-2.7,cz-2.3,mat.plinth)}}
 // tent ground beyond the marriage hall, reached by the east drive
 function tent(x0,x1,z0,z1){box(deco,x0,x1,0,9,z0,z1,mat.tentM);const r=new THREE.Mesh(new THREE.ConeGeometry(Math.SQRT1_2,1,4),mat.tentM);r.rotation.y=Math.PI/4;r.scale.set(x1-x0,5,z1-z0);r.position.copy(V((x0+x1)/2,11.5,(z0+z1)/2));r.castShadow=true;deco.add(r)}
-tent(-30,16,-88,-68);tent(21,40,-87,-70);
+tent(-30,4,-88,-68);tent(8,30,-87,-70);   // clear of the east drive (x 33.5+)
 // kitchen: single storey, 12' × 14', in the north-west corner, its glass front facing the pool
 {const x0=-37.8,x1=-23.8,z0=-178.5,z1=-166.5,h=11,p=.6;
  box(gH,x0,x1,0,p,z0,z1,mat.plinth);box(gH,x0,x1,p,p+.02,z0,z1,mat.floorIn,false);
@@ -576,7 +595,7 @@ tent(-30,16,-88,-68);tent(21,40,-87,-70);
 
 // ================= SERVICES — shown in the Interior & services view =================
 // Indicative layout to NBC 2016 norms (Parts 4, 6, 8, 9) and common state bye-laws; not an engineered design.
-const svc=new THREE.Group();svc.visible=false;scene.add(svc);
+const svc=new THREE.Group();svc.visible=false;scene.add(svc);V.warp=ZONE;
 const Ly={};for(const k of['st','pl','dr','el','hv','fi'])svc.add(Ly[k]=new THREE.Group());
 const tank=(g,x0,x1,z0,z1,m,d=7)=>box(g,x0,x1,-d,-.2,z0,z1,m,false);
 
@@ -594,8 +613,8 @@ for(const z of hz){const yt=HH+.4,yb=HH-2.6,n=10,a=HX0+.5,b=HX1-.5,st=(b-a)/n;
 
 // --- water supply: UG sump → pump → overhead tanks → down-takes to every toilet
 const pw=pts=>run(Ly.pl,pts,.18,mat.pipeW);
-tank(Ly.pl,12,20,64,72,mat.waterT);box(Ly.pl,14.5,17.5,0,1.6,73,75.5,mat.steel);
-pw([[16,1,74.2],[16,-1.5,74.2],[16,-1.5,46],[37.4,-1.5,46],[37.4,-1.5,18],[37.4,25.5,18],[33.25,25.5,18],[33.25,25.5,20.2],[33.25,34.5,20.2],[33.25,34.5,22.5]]);
+tank(Ly.pl,12,20,50,58,mat.waterT);box(Ly.pl,14.5,17.5,0,1.6,58.5,61,mat.steel);   // sump + pump under the forecourt
+pw([[16,1,59.7],[16,-1.5,59.7],[16,-1.5,46],[37.4,-1.5,46],[37.4,-1.5,18],[37.4,25.5,18],[33.25,25.5,18],[33.25,25.5,20.2],[33.25,34.5,20.2],[33.25,34.5,22.5]]);
 pw([[37.4,-1.5,46],[44,-1.5,46],[44,-1.5,-55],[37.4,-1.5,-55],[37.4,HH+2.5,-55],[32,HH+2.5,-55]]);
 pw([[33.25,32.6,29],[33.25,31.4,29],[35.3,31.4,29],[35.3,11.4,29]]);
 pw([[35.3,22.6,29],[35.3,22.6,1.2],[1.2,22.6,1.2],[1.2,22.6,30.5],[7.9,22.6,30.5]]);
@@ -626,7 +645,7 @@ cyl(Ly.dr,-28,-9,-.2,-60,3,mat.rainT);cyl(Ly.dr,52,-9,-.2,-125,3,mat.rainT);
 const pe=(pts,r=.1)=>run(Ly.el,pts,r,mat.elec);
 box(Ly.el,30.25,31.1,P,P+6.5,15,18.5,mat.panelM);box(Ly.el,30.25,30.9,F2+3,F2+6,15.5,17.5,mat.panelM);
 box(Ly.el,54,61,1,8,106.3,111,mat.panelM);
-pe([[57.5,-2.5,PZ1+4],[57.5,-2.5,110],[41,-2.5,110],[41,-2.5,16],[31,-2.5,16],[31,P,16]],.2);
+pe([[57.5,-2.5,PZ1+4],[57.5,-2.5,110],[41,-2.5,110],[41,-2.5,77],[41,-2.5,75],[41,-2.5,16],[31,-2.5,16],[31,P,16]],.2);
 pe([[57.5,0,90],[57.5,-2.5,90],[57.5,-2.5,110]],.2);
 for(const[x,y,z]of[[36.2,C1+.5,41.2],[.3,C1+.5,41.2],[HX1-.3,HH-.5,-.6],[HX0+.3,HH-.5,-59.5],[49,11.5,PZ1],[-8.3,11,118]]){box(Ly.el,x-.4,x+.4,y-.4,y,z-.4,z+.4,mat.cloth)}
 pe([[30.7,P+6.5,17.5],[30.7,P+6.5,19.8],[30.7,C2-.3,19.8]],.2);
@@ -655,17 +674,19 @@ fan(20.6,F2+8.6,-.45,'z');for(const x of[2,8,16,24,32])fan(x,12,HZ0-.55,'z');
 
 // --- fire safety: fire tank + pump, wet riser with hose reels, hall sprinklers, extinguishers, smoke detectors, exit signs, assembly point
 const pf=(pts,r=.3)=>run(Ly.fi,pts,r,mat.fire);
-tank(Ly.fi,21,30,64,72,mat.fireT);box(Ly.fi,24,27,0,1.6,73,75.5,mat.fire);
-pf([[25.5,1,74.2],[25.5,-2,74.2],[25.5,-2,44],[39.5,-2,44],[39.5,-2,21.2],[35.9,-2,21.2],[35.9,R+1,21.2]]);
+tank(Ly.fi,21,30,50,58,mat.fireT);box(Ly.fi,24,27,0,1.6,58.5,61,mat.fire);
+pf([[25.5,1,59.7],[25.5,-2,59.7],[25.5,-2,44],[39.5,-2,44],[39.5,-2,21.2],[35.9,-2,21.2],[35.9,R+1,21.2]]);
 for(const y of[P,F2])box(Ly.fi,35.2,36.1,y+2.5,y+5.5,21.8,24.4,mat.fire);
 pf([[39.5,-2,44],[53,-2,44],[53,-2,-14],[35.6,-2,-14],[35.6,HH-1,-14],[0,HH-1,-14]]);
 for(const x of[0,9,18,27]){pf([[x,HH-1,-4],[x,HH-1,-58]],.16);for(let z=-8;z>=-48;z-=10)cyl(Ly.fi,x,HH-1.6,HH-1,z,.13,mat.fire,8)}
 box(Ly.fi,35.2,35.9,P+2.5,P+5.5,-38,-35.5,mat.fire);box(Ly.fi,HX0+.6,HX0+1.3,P+2.5,P+5.5,-52,-49.5,mat.fire);
 for(const[x,y,z]of[[35.6,P,39.5],[10.8,P,31],[29.4,F2,34.5],[10.9,F2,16.5],[31,R,34.5],[35.6,P,-15],[35.6,P,-36],[HX0+.8,P,-12],[HX0+.8,P,-50],[12.8,P,-48.5]])cyl(Ly.fi,x,y,y+1.6,z,.3,mat.fire,10);
 for(const b of[[36,36.3,P+9,P+9.8,36.6,38.2],[35.7,36,P+9.4,P+10.2,-6.8,-5.2],[35.7,36,P+9.4,P+10.2,-44.8,-43.2],[-8.3,-6.7,P+8.4,P+9.2,-.85,-.55]])box(Ly.fi,...b,mat.exitM,false);
-cyl(Ly.fi,20,.05,.15,88,4,mat.exitM);cyl(Ly.fi,20,0,7,88,.12,mat.alum);box(Ly.fi,18.5,21.5,6,7.6,87.9,88.1,mat.exitM,false);
+cyl(Ly.fi,55,.05,.15,79,4,mat.exitM);cyl(Ly.fi,55,0,7,79,.12,mat.alum);box(Ly.fi,53.5,56.5,6,7.6,78.9,79.1,mat.exitM,false);   // assembly point on the east lawn
+V.warp=null;
 
 // ================= NIGHT LIGHTS =================
+V.warp=ZONE;
 const lamps=[[20,9,25,gG],[6,9,33,gG],[18,9,39,gG],[17,9,7,gG],[30,9,7,gG],[33,9,38,gG],[20,20,28,gF],[17,20,7,gF],[30,20,7,gF],[5,20,12,gF],[5,20,36,gF],[33,30,27,gR],
   [24.5,12,-12,gH],[24.5,12,-31,gH],[24.5,12,-46,gH],[HX0+7,11,SZM,gH],[41,13,37,gG],[-22,9,105,gH],[57.5,8,108,gH],[-30.8,8,-172.5,gH],[17,3,-160,site],[14,8,-139,site],[36,8,-138,site]].map(([x,y,z,g])=>{
   const l=new THREE.PointLight(0xffc477,0,60,1.3);l.position.copy(V(x,y,z));g.add(l);return l});
@@ -695,14 +716,15 @@ label('Kitchen','single storey · 12′ × 14′',-30.8,15,-172.5,'ext');label('
 label('Chill zone','lounge + fire pit',14,12,-139,'ext');label('Bar','',35.5,12,-137,'ext');label('Barbecue','',-3,10,-146.3,'ext');label('Showers','',-3,11,-173.7,'ext');
 label('Ramp 1:12','accessible entry',W+8,5,22,'ext');label('Hall entrance','ramp + steps',HX1+4,15,-6,'ext');
 [['RCC frame','columns, beams, isolated footings',.3,C1+3,.3,'st'],['Steel roof trusses','column-free 40′ span',HC,HH+3,-30,'st'],
- ['Underground sump','domestic water',16,2,68,'pl'],['Overhead tanks','on the stair room',33.25,39.5,27,'pl'],['Hall overhead tank','',30,HH+7,-55,'pl'],
+ ['Underground sump','domestic water',16,2,54,'pl'],['Overhead tanks','on the stair room',33.25,39.5,27,'pl'],['Hall overhead tank','',30,HH+7,-55,'pl'],
  ['Septic tank + soak pit','',-23,2,16,'dr'],['Hall septic tank','',30,2,-72,'dr'],['Rainwater recharge pit','',-28,2,-60,'dr'],['Rainwater recharge pit','',52,2,-125,'dr'],['Soil + vent stacks','',-.6,PAR+5,2.5,'dr'],
  ['Main LT panel + meters','',30.7,P+8,16.5,'el'],['DG set','backup power',57.5,8,90,'el'],['Earth pits','',51,2,88,'el'],['Incoming supply + meters','power room',57.5,10,108.5,'el'],['CCTV cameras','',36.2,C1+3,41.2,'el'],['Lightning arrester','',33.25,40,22,'el'],['Rooftop solar PV','',9,HH+4,-36,'el'],['Electrical riser','',30.7,F2+6,19.8,'el'],
  ['Rooftop AC units','',29,HH+7,-30,'hv'],['Supply air ducts','',12,12,-30,'hv'],['Split AC outdoor units','',13,R+4,2,'hv'],['Toilet exhaust fans','',-1,P+10,2.5,'hv'],
- ['Fire water tank + pump','',25.5,2,68,'fi'],['Wet riser + hose reels','',35.9,F2+6,22.5,'fi'],['Sprinklers','',9,HH+1,-30,'fi'],['Extinguishers','',10.8,P+3,31,'fi'],['Exit signs','',35.8,P+12,-44,'fi'],['Assembly point','',20,9,88,'fi']]
+ ['Fire water tank + pump','',25.5,2,54,'fi'],['Wet riser + hose reels','',35.9,F2+6,22.5,'fi'],['Sprinklers','',9,HH+1,-30,'fi'],['Extinguishers','',10.8,P+3,31,'fi'],['Exit signs','',35.8,P+12,-44,'fi'],['Assembly point','',55,9,79,'fi']]
  .forEach(([t,s,x,y,z,ly])=>label(t,s,x,y,z,'svc','',ly));
 for(const[t,x,z]of[['N',HC,PZ0-14],['S',HC,PZ1+80],['E',PX1+16,-30],['W',PX0-16,-30]])label(t,'',x,3,z,'cmp','cmp');
 
+V.warp=null;
 // ================= UI STATE =================
 let cut='all',showLab=true,night=false,far=false;
 const layerOn={st:1,pl:1,dr:1,el:1,hv:1,fi:1};
@@ -728,6 +750,7 @@ function setNight(n){night=n;scene.background=n?nightSky:daySky;scene.fog.color.
 const views={q:[[105,42,112],[22,10,12]],front:[[18.25,18,150],[18.25,12,20]],ent:[[95,14,60],[36,10,32]],rear:[[-90,60,-230],[18,8,-50]],
   plot:[[-190,330,250],[18,0,-30]],cutg:[[70,100,85],[18,0,-30]],cutf:[[60,75,80],[18,10,16]],svc:[[135,115,125],[12,2,-30]],gate:[[30,58,222],[8,4,100]],pool:[[95,58,-215],[4,0,-152]]};
 let tw=null;
+for(const k of['q','front','ent','cutg','cutf','svc'])for(const p of views[k])p[0]+=BX;   // views of the block follow its offset
 function go(v){const[p,t]=views[v];tw={t0:performance.now(),p0:camera.position.clone(),q0:controls.target.clone(),p1:V(...p),q1:V(...t)};
   document.querySelectorAll('#views button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));}
 document.getElementById('views').addEventListener('click',e=>{const v=e.target.closest('button')?.dataset.v;if(v){go(v);e.target.closest('button').scrollIntoView({inline:'nearest',block:'nearest',behavior:'smooth'})}});
@@ -777,6 +800,24 @@ renderer.setAnimationLoop(now=>{
  const hint=document.getElementById('hint');const hide=()=>hint.classList.add('gone');setTimeout(hide,5200);canvas.addEventListener('pointerdown',hide,{once:true});
  const ld=document.getElementById('load');ld.style.opacity=0;setTimeout(()=>ld.remove(),550);}
 }
+</script>
+<div id="rend" role="dialog" aria-modal="true" aria-label="Detailed renders">
+  <div class="rtop"><div><b>Detailed renders</b><span>Path-traced in Blender from this model</span></div><button class="ib" id="rendClose" aria-label="Close renders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
+  <div class="rtrack" id="rtrack"></div>
+  <div class="rnav"><button type="button" id="rprev" aria-label="Previous render">‹</button><button type="button" id="rnext" aria-label="Next render">›</button></div>
+</div>
+<script>
+{const R=[['r1-entrance','The glass front and the east entrance'],['r3-hall','The marriage hall, stage on the west wall'],['r4-aerial-golden','The estate at golden hour'],['r6-aerial-night','Wedding night'],['r5-aerial-site','The whole 100′ × 300′ plot'],['r2-forecourt','The forecourt and palms']];
+ const ov=document.getElementById('rend'),tr=document.getElementById('rtrack'),btn=document.getElementById('rendBtn');let built=false,last=null;
+ const build=()=>{if(built)return;built=true;tr.innerHTML=R.map(([f,t])=>`<figure><img src="renders/${f}-1600.jpg" srcset="renders/${f}-800.jpg 800w, renders/${f}-1600.jpg 1600w" sizes="100vw" alt="${t}" decoding="async"><figcaption>${t}</figcaption></figure>`).join('')};
+ const open=()=>{build();last=document.activeElement;ov.classList.add('open');btn.setAttribute('aria-expanded','true');document.getElementById('rendClose').focus()};
+ const close=()=>{ov.classList.remove('open');btn.setAttribute('aria-expanded','false');(last||btn).focus()};
+ const step=d=>tr.scrollBy({left:d*tr.clientWidth,behavior:'smooth'});
+ btn.addEventListener('click',open);document.getElementById('rendClose').addEventListener('click',close);
+ document.getElementById('rprev').addEventListener('click',()=>step(-1));document.getElementById('rnext').addEventListener('click',()=>step(1));
+ addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea'))return;
+   if(ov.classList.contains('open')){if(e.key==='Escape')close();if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1);e.stopImmediatePropagation();return}
+   if((e.key==='r'||e.key==='R')&&!e.metaKey&&!e.ctrlKey){open()}},true);}
 </script>
 </body>
 </html>

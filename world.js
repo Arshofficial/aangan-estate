@@ -10,10 +10,13 @@ const GN=D*0.6;          // north glazing starts here (front 40% of depth)
 const EN=D*0.8;          // main entrance: front 20% of depth on the north side
 const SC=20.5;           // stair core x30–36.5, z SC–EN ; store z14–SC ; foyer z EN–D
 const HX0=-3.5,HX1=36.5,HZ0=-60,HH=15;    // marriage hall 40' × 60' behind (z −60 → 0), east wall flush with the block
-const PX0=-38.5,PX1=61.5,PZ0=-179.25,PZ1=120.75; // plot 100' × 300', complex centred
+const PX0=-38.5,PX1=61.5,PZ0=-179.25,PZ1=120.75; // plot 100' × 300'; the hall + complex block is placed BX feet west (see below)
 const OX=W/2,OZ=D/2;
-const V=(x,y,z)=>new THREE.Vector3(x-OX,y,z-OZ);
-V.ox=OX;V.oz=OZ;
+// The hall + complex block sits BX feet off its drawn plan position inside the plot (west margin 25', east margin 35').
+// While V.bx is set, everything placed lands shifted by it; site features are placed with V.bx = 0.
+const BX=-10;
+const V=(x,y,z)=>new THREE.Vector3(x-OX+V.bx,y,z-OZ);
+V.ox=OX;V.oz=OZ;V.bx=0;
 // ---- materials
 const S=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.85,...o});
 function tiles(base,line,px,rx,ry){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,256,256);x.strokeStyle=line;x.lineWidth=px;x.strokeRect(0,0,256,256);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;t.repeat.set(rx,ry);return t}
@@ -52,7 +55,7 @@ scene.add(gG,gF,gR,gH,gHR,site,deco);
 
 function box(g,x0,x1,y0,y1,z0,z1,m,cast=true){
   const o=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),m);
-  o.position.set((x0+x1)/2-OX,(y0+y1)/2,(z0+z1)/2-OZ);o.castShadow=cast;o.receiveShadow=true;g.add(o);return o;
+  o.position.set((x0+x1)/2-OX+V.bx,(y0+y1)/2,(z0+z1)/2-OZ);o.castShadow=cast;o.receiveShadow=true;g.add(o);return o;
 }
 function piece(g,ax,f,p,q,b,c,m,th,cast=true){if(q-p<.01||c-b<.01)return;return ax==='x'?box(g,p,q,b,c,f-th/2,f+th/2,m,cast):box(g,f-th/2,f+th/2,b,c,p,q,m,cast)}
 // wall along an axis ('x' runs along x at z=f; 'z' runs along z at x=f). Gaps are door openings with a lintel at `head`.
@@ -102,8 +105,9 @@ function sign(g,text,w,h,x,y,z,ry,bg,fg){const c=document.createElement('canvas'
   k.fillStyle=fg;k.font='600 '+Math.round(c.height*.58)+'px "Inter Tight", Inter, sans-serif';k.textAlign='center';k.textBaseline='middle';k.fillText(text,256,c.height*.53);
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:t,roughness:.6}));m.position.copy(V(x,y,z));m.rotation.y=ry;g.add(m);return m}
 function bulbs(grp,pts){const im=new THREE.InstancedMesh(new THREE.SphereGeometry(.13,8,6),mat.bulb,pts.length),m=new THREE.Matrix4();
-  pts.forEach((p,i)=>{m.makeTranslation(p[0]-OX,p[1],p[2]-OZ);im.setMatrixAt(i,m)});grp.add(im)}
+  pts.forEach((p,i)=>{m.makeTranslation(p[0]-OX+V.bx,p[1],p[2]-OZ);im.setMatrixAt(i,m)});grp.add(im)}
 
+V.bx=BX;   // ---- the building block (complex + marriage hall)
 // ================= GROUND FLOOR =================
 box(gG,0,W,0,P,0,D,mat.plinth);
 box(gG,0,W,P,P+.02,0,D,mat.floorIn,false);
@@ -219,14 +223,15 @@ for(let k=0;k<4;k++){const p=new THREE.Mesh(new THREE.BoxGeometry(22,.15,6),mat.
 for(const z of[-14,-30,-46]){const u=box(gHR,26,32,HH+.75,HH+4.5,z-2.5,z+2.5,mat.cloth);u.userData.keep=1;const f=cyl(gHR,29,HH+4.5,HH+4.6,z,1.6,mat.alum);f.userData.keep=1}
 {const t=cyl(gHR,30,HH+.75,HH+4.75,-55,2,mat.tankM);t.userData.keep=1}
 
+V.bx=0;
 // ================= SITE: 100' × 300' plot =================
 const plane=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000),mat.earth);plane.rotation.x=-Math.PI/2;plane.position.y=-.05;plane.receiveShadow=true;site.add(plane);
 box(site,PX0,PX1,0,.02,PZ0,PZ1,mat.grass,false);
 box(site,28.5,48.5,0,.06,62,PZ1,mat.pave,false);             // road in from the main gate (east end of the front wall)
 box(site,-6,28.5,0,.06,100,112,mat.pave,false);              // branch west to the reception
 box(site,-6,8,0,.07,94,118,mat.pave,false);for(const z of[94.2,106,117.8])box(site,-6,8,.07,.1,z-.2,z+.2,mat.stripe,false); // 2-car reception parking
-box(site,-6,58,0,.06,44.5,62,mat.pave,false);                 // forecourt
-box(site,43.5,58,0,.06,-92,44.5,mat.pave,false);            // east drive past the entrance and hall doors to the tent ground
+box(site,-16,58,0,.06,44.5,62,mat.pave,false);                // forecourt, across the front of the block and over to the gate road
+V.bx=BX;box(site,43.5,58,0,.06,-92,44.5,mat.pave,false);V.bx=0; // east drive past the entrance and hall doors to the tent ground (keeps to the block)
 // open car parking on the 30' strip between the compound wall and the road:
 // 2 rows of 90° stalls, 8'2" × 14'9" each (tandem, so the back row is valet / event-marshalled), gate mouth and walk-in path kept clear
 const PK=PZ1+.7,PKD=29.5,SW=8.2,PKA=[...Array(8)].map((_,i)=>PX0+i*SW),PKB=[53.3];
@@ -323,7 +328,7 @@ function car(x,z,c,ry=0){const g=new THREE.Group(),m=S(c,{metalness:.5,roughness
  box(deco,30,41,.6,4.1,-140.5,-138.8,mat.wood);box(deco,29.8,41.2,4.1,4.35,-140.7,-138.6,mat.cornice);box(deco,30,41,.6,7.5,-133.5,-132.2,mat.wood);
  for(const x of[31.5,34,36.5,39])cyl(deco,x,.6,3,-142.3,.6,mat.steel);}
 const ctx={THREE,scene,V,mat,S,box,piece,wall,cyl,seg,run,sign,bulbs,gG,gF,gR,gH,gHR,site,deco,
-  W,D,P,C1,F2,C2,R,PAR,T,IT,GN,EN,SC,HX0,HX1,HZ0,HH,PX0,PX1,PZ0,PZ1,OX,OZ,HC,SZ0,SZ1,SZM,sx,sd,PK,PKD,mobile:!!opt.mobile};
+  W,D,P,C1,F2,C2,R,PAR,T,IT,GN,EN,SC,HX0,HX1,HZ0,HH,PX0,PX1,PZ0,PZ1,OX,OZ,BX,HC,SZ0,SZ1,SZM,sx,sd,PK,PKD,mobile:!!opt.mobile};
 ctx.people=makePeople(V);
 let _d0=performance.now();const dressed=dressWorld(ctx);console.log('[load] dress',Math.round(performance.now()-_d0)+'ms');
 let _t0=performance.now();mergeStatic([gG,gF,gR,gH,gHR,site,deco]);console.log('[load] merge',Math.round(performance.now()-_t0)+'ms');

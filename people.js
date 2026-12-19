@@ -63,6 +63,7 @@ export function makePeople(V, seed = 11) {
     p.kurta = !p.fem && ['man', 'elder', 'child'].includes(k) && r() < 0.55;
     p.skirt = p.fem || k === 'priest' || k === 'groom' || p.kurta;
     if (p.kurta) p.c.low = p.c.top.clone().lerp(new THREE.Color('#ffffff'), 0.15);
+    p.bx = V.bx || 0;   // the building offset in force when this person was placed
     if (o.path) prepPath(p);
     list.push(p);
     return p;
@@ -167,7 +168,7 @@ export function makePeople(V, seed = 11) {
         case 'run': if (walking) { legA = Math.sin(f) * 0.8; legB = -legA; armA = -legA; armB = legA; bob = Math.abs(Math.cos(f)) * 0.2 * s; lean = 0.2; } break;
         case 'guard': armA = armB = 0.12; armOut = -0.3; yaw = Math.sin(T * 0.15) * 0.5; head = Math.sin(T * 0.4) * 0.4; break;
       }
-      e.set(0, ry + yaw, 0); q.setFromEuler(e); v.set(x - V.ox, y + bob, z - V.oz); sc.set(s, s, s);
+      e.set(0, ry + yaw, 0); q.setFromEuler(e); v.set(x - V.ox + p.bx, y + bob, z - V.oz); sc.set(s, s, s);
       root.compose(v, q, sc);
       const H = hip / s;
       const showLegs = !p.skirt || sit || floor || p.kind === 'groom' || p.kind === 'priest' || p.kurta;

@@ -112,6 +112,9 @@ const SHOTS_RAW = [
     [200, 70, 95, -215, 12, 0, -70], [209, -70, 150, 60, 12, 0, -40], [215, -95, 185, 95, 12, 0, -40],
   ],
 ];
+// keyframes at the building (facade, entrance, puja hall, upstairs, the drive and the marriage hall) follow the block's offset in the plot
+{ const BX = world.ctx.BX, sh = k => { k[1] += BX; k[4] += BX; };
+  SHOTS_RAW[0].forEach(k => { if (k[0] >= 78) sh(k); }); SHOTS_RAW[1].forEach(sh); SHOTS_RAW[2].forEach(k => { if (k[0] <= 185) sh(k); }); }
 const SHOTS_ = SHOTS_RAW.map(keys => {
   keys = keys.map(k => [k[0] * SP, ...k.slice(1)]);
   const pos = new THREE.CatmullRomCurve3(keys.map(k => V(k[1], k[2], k[3])), false, 'catmullrom', 0.35);
@@ -188,6 +191,7 @@ const SHOTS = {
   bride: [[14, 18.5, 31], [4.4, 16.2, 37]], office: [[-9.5, 6.2, 99], [-16, 4.5, 111]], facade: [[32, 8, 92], [18, 12, 41]], pool: [[50, 15, -118], [15, 2, -156]],
   aerial: [[-120, 175, 120], [10, 0, -30]], gatehouse: [[42, 6.2, 104], [58, 5, 104]], tents: [[30, 13, -104], [-2, 4, -78]], pond: [[-7, 8, 99], [11, 1, 80]], garden: [[-4, 9, 86], [-18, 1, 64]],
 };
+for (const k of ['hall', 'mandap', 'puja', 'bride', 'facade']) { SHOTS[k][0][0] += world.ctx.BX; SHOTS[k][1][0] += world.ctx.BX; }
 async function renderStills() {
   const imgs = [...document.querySelectorAll('img[data-shot]')]; if (!imgs.length) return;
   const w = mobile ? 760 : 1200, h = Math.round(w * 0.66), keep = pr;
