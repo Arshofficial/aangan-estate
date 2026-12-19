@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 
 export function dressWorld(c) {
-  const { V, mat, S, box, cyl, seg, sign, gG, gF, gH, site, deco, W, D, P, C1, C2, F2, HX0, HX1, HZ0, HH, PX0, PX1, PZ0, PZ1, SZ0, SZ1, SZM, sx, EN, PK, PKD } = c;
+  const { V, mat, S, box, cyl, seg, sign, gG, gF, gH, site, deco, W, D, P, C1, C2, F2, HX0, HX1, HZ0, HH, PX0, PX1, PZ0, PZ1, SZ0, SZ1, SZM, sx, sd: SD, EN, PK, PKD } = c;
   const pp = c.people;
   let sd = 5; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
   const live = [], anim = [], lights = {};
@@ -102,8 +102,8 @@ export function dressWorld(c) {
     for (let i = 0; i < 11; i++) { const f = new THREE.Mesh(frondG, palmLeaf); f.position.copy(V(top[0], top[1], top[2])); f.rotation.order = 'YXZ'; f.rotation.y = i / 11 * 6.28 + r() * 0.3; f.rotation.x = -0.25 - r() * 0.4; f.scale.setScalar(s * (0.85 + r() * 0.3)); f.castShadow = true; deco.add(f); }
   }
   function shrub(x, z, k = 1.6) { const b = new THREE.Mesh(blob, LEAF[(r() * 5) | 0]); b.scale.set(k, k * 0.7, k); b.position.copy(V(x, k * 0.45, z)); b.castShadow = true; deco.add(b); }
-  for (let z = PZ0 + 40; z < 84; z += 21) if (z < -128 || z > -100) tree(PX0 + 8, z, 0.95 + r() * 0.15); else column(PX0 + 4, z, 1);
-  for (const z of [-60, -36]) tree(PX0 + 8, z, 1);
+  for (let z = PZ0 + 40; z < 84; z += 21) if (z < -92 || z > -62) tree(PX0 + 8, z, 0.95 + r() * 0.15); else column(PX0 + 4, z, 1);
+  for (const z of [-56, -36]) tree(PX0 + 8, z, 1);
   for (const z of [-140, -160, -174]) tree(PX1 - 7, z, 1);
   for (const [x, z, s] of [[-33, 40, 0.9], [-33, 64, 0.9], [-34, -100, 1], [-34, -128, 1], [8, -132, 0.6]]) tree(x, z, s);
   for (const z of [-90, -60, -30, 0, 20]) column(60.2, z, 0.9);
@@ -113,7 +113,7 @@ export function dressWorld(c) {
   // garden: clipped balls at the hedge corners and path ends, roses in the beds, lanterns along the paths
   for (const [x, z] of [[-29.5, 52.5], [-5.5, 52.5], [-29.5, 81.5], [-5.5, 81.5], [-20, 52.5], [-15, 52.5], [-20, 81.5], [-15, 81.5], [-29.5, 64.5], [-29.5, 69.5], [-5.5, 64.5], [-5.5, 69.5]]) shrub(x, z, 1.25);
   for (let x = -4; x < 34; x += 3.2) shrub(x, 43.6, 1.2);
-  for (let z = -95; z < -5; z += 4.5) shrub(HX0 - 2.2, z, 1.3);
+  for (let z = HZ0 + 5; z < -5; z += 4.5) shrub(HX0 - 2.2, z, 1.3);
   for (let x = PX0 + 3; x < -8; x += 3.5) shrub(x, PZ1 - 2.2, 1.3);
   for (let x = PX0 + 2; x < PX1 - 2; x += 3.3) if (x < 40 || x > 44) shrub(x, PZ0 + 2.2, 1.4);
 
@@ -158,9 +158,9 @@ export function dressWorld(c) {
   }
 
   // ---------- east drive to the hall: lights and the hall's fairy-light facade
-  for (let z = 40; z > -128; z -= 16) { lamp(43, z, 12); lights_([43, 12.6, z], [58.6, 12.6, z - 8], 1.6); lights_([58.6, 12.6, z - 8], [43, 12.6, z - 16], 1.6); }
-  for (let z = -98.5; z < -1; z += 2.4) { if ((z > -71 && z < -61) || (z > -11 && z < -1)) continue; for (let y = HH + 2.4; y > 4; y -= 1.15) LB.push([HX1 + 0.45, y, z]); }
-  for (const [z0, z1] of [[-70, -62], [-10, -2]]) { for (let z = z0; z < z1; z += 2) garland([HX1 + 0.6, P + 9.3, z], [HX1 + 0.6, P + 9.3, z + 2], 0.7, [C.mar, C.red, C.yel]); urn(HX1 + 6.5, z0 - 1.8); urn(HX1 + 6.5, z1 + 1.8); }
+  for (let z = 40; z > -92; z -= 16) { lamp(43, z, 12); lights_([43, 12.6, z], [58.6, 12.6, z - 8], 1.6); lights_([58.6, 12.6, z - 8], [43, 12.6, z - 16], 1.6); }
+  for (let z = HZ0 + 1.5; z < -1; z += 2.4) { if ((z > -49 && z < -39) || (z > -11 && z < -1)) continue; for (let y = HH + 2.4; y > 4; y -= 1.15) LB.push([HX1 + 0.45, y, z]); }
+  for (const [z0, z1] of [[-48, -40], [-10, -2]]) { for (let z = z0; z < z1; z += 2) garland([HX1 + 0.6, P + 9.3, z], [HX1 + 0.6, P + 9.3, z + 2], 0.7, [C.mar, C.red, C.yel]); urn(HX1 + 6.5, z0 - 1.8); urn(HX1 + 6.5, z1 + 1.8); }
 
   // ---------- pond with lotus and floating diyas
   for (let i = 0; i < 34; i++) { const a = r() * 6.28, d = Math.sqrt(r()); const x = 11 + Math.cos(a) * 10.5 * d, z = 81 + Math.sin(a) * 7.2 * d; if (i % 3) { fl(x, 0.66, z, i % 2 ? C.pnk : C.wht, 2.6); fl(x + 0.6, 0.56, z, C.grn, 4); } else { cyl(deco, x, 0.5, 0.75, z, 0.35, brass, 10); box(deco, x - 0.12, x + 0.12, 0.75, 1.15, z - 0.12, z + 0.12, lantern, false); } }
@@ -235,9 +235,9 @@ export function dressWorld(c) {
   function HC() { return (HX0 + HX1) / 2; }
   for (let z = HZ0 + 4; z < -3; z += 10) for (const x of [HX0 + 0.55, HX1 - 0.55]) { box(deco, x - 0.12, x + 0.12, 8.5, 9.4, z - 0.5, z + 0.5, lantern, false); }
   // chandeliers: rings of crystals around the existing lamps
-  for (const z of [-20, -49, -80]) for (const [rad, y, n] of [[2.6, HH - 3, 22], [1.9, HH - 3.9, 16], [1.2, HH - 4.6, 10]]) for (let i = 0; i < n; i++) { const a = i / n * 6.28; LB.push([21.5 + Math.cos(a) * rad, y, z + Math.sin(a) * rad]); }
+  for (const z of [-12, -31, -46]) for (const [rad, y, n] of [[2.6, HH - 3, 22], [1.9, HH - 3.9, 16], [1.2, HH - 4.6, 10]]) for (let i = 0; i < n; i++) { const a = i / n * 6.28; LB.push([24.5 + Math.cos(a) * rad, y, z + Math.sin(a) * rad]); }
   // round tables: gold chairs, centrepieces
-  const TBL = []; for (const x of [12, 21, 30]) for (const z of [-82, -72, -60, -38, -26, -15]) TBL.push([x, z]);
+  const TBL = []; for (const x of [19, 30]) for (const z of [-46, -37.6, -24.4, -15.8, -7.2]) TBL.push([x, z]);
   { const cg = new THREE.BoxGeometry(1.35, 0.22, 1.35), bg = new THREE.BoxGeometry(1.35, 2, 0.16), cm = S(0xd2a64a, { metalness: 0.75, roughness: 0.32 });
     const n = TBL.length * 6, seat = new THREE.InstancedMesh(cg, cm, n), back = new THREE.InstancedMesh(bg, cm, n), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), s1 = new THREE.Vector3(1, 1, 1); let i = 0;
     for (const [tx, tz] of TBL) for (let k = 0; k < 6; k++) { const a = k / 6 * 6.28 + 0.52, x = tx + Math.cos(a) * 3.75, z = tz + Math.sin(a) * 3.75, ry = face(x, z, tx, tz); e.set(0, ry, 0); q.setFromEuler(e);
@@ -247,24 +247,24 @@ export function dressWorld(c) {
     for (const [tx, tz] of TBL) { cyl(deco, tx, P + 2.6, P + 4.4, tz, 0.12, S(0xdde7ea, { roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.6 }), 10); ball(tx, P + 5, tz, 0.7, [C.wht, C.pnk, C.wht, C.ros], 90); for (const [dx, dz] of [[1.1, 0.6], [-1.1, 0.6], [0, -1.2]]) box(deco, tx + dx - 0.1, tx + dx + 0.1, P + 2.6, P + 3.1, tz + dz - 0.1, tz + dz + 0.1, lantern, false); box(deco, tx - 2.62, tx + 2.62, P + 1.6, P + 2.62, tz - 0.7, tz + 0.7, goldFab, false); }
   }
   // aisle flower stands and petals on the carpet
-  for (let x = 14; x <= 34; x += 5) for (const dz of [-4.2, 4.2]) { cyl(deco, x, P, P + 3.4, SZM + dz, 0.08, brass, 8); ball(x, P + 3.9, SZM + dz, 0.5, [C.wht, C.pnk, C.wht], 70); }
-  for (let z = SZ0 + 0.4; z < SZ1 - 0.3; z += 1.4) garland([sx + 16.2, P + 3.5, z], [sx + 16.2, P + 3.5, z + 1.4], 0.45, [C.mar, C.yel, C.wht]);
-  for (let i = 0; i < 260; i++) fl(7 + r() * 27, P + 0.1, SZM + (r() - 0.5) * 3.6, r() < 0.6 ? C.ros : C.pnk, 0.6);
+  for (let x = 17; x <= 33; x += 4) for (const dz of [-4.2, 4.2]) { cyl(deco, x, P, P + 3.4, SZM + dz, 0.08, brass, 8); ball(x, P + 3.9, SZM + dz, 0.5, [C.wht, C.pnk, C.wht], 70); }
+  for (let z = SZ0 + 0.4; z < SZ1 - 0.3; z += 1.4) garland([sx + SD + 0.2, P + 3.5, z], [sx + SD + 0.2, P + 3.5, z + 1.4], 0.45, [C.mar, C.yel, C.wht]);
+  for (let i = 0; i < 260; i++) fl(15 + r() * 19, P + 0.1, SZM + (r() - 0.5) * 3.6, r() < 0.6 ? C.ros : C.pnk, 0.6);
   // flower wall on the backdrop: white arch in pink and rose
   for (let y = 5.6; y < HH - 1.2; y += 0.34) for (let z = SZ0 + 4.5; z < SZ1 - 4.5; z += 0.34) { const d = Math.hypot(z - SZM, (y - 5.6) * 1.25); fl(sx + 1.05, y, z, d < 8.6 && d > 7 ? C.wht : d <= 7 ? (((y * 3 + z) | 0) % 5 ? 0xf7e9ee : C.wht) : (((y * 2 + z * 3) | 0) % 3 ? C.pnk : C.ros), 1.05); }
   // mandap: four flower-wrapped pillars, canopy, garlands
-  const MX = -4.5, MY = P + 3.6, MH = 8.4;
+  const MX = 4.2, MY = P + 3.6, MH = 8.4;
   for (const [x, z] of [[MX - 5, SZM - 5], [MX - 5, SZM + 5], [MX + 5, SZM - 5], [MX + 5, SZM + 5]]) { cyl(deco, x, MY, MY + MH, z, 0.32, cream, 16); for (const y of [MY + 0.3, MY + MH - 0.3]) cyl(deco, x, y - 0.2, y + 0.2, z, 0.45, brass, 16); for (let k = 0; k < 300; k++) { const a = k * 0.42; fl(x + Math.cos(a) * 0.42, MY + 0.6 + k * 0.025, z + Math.sin(a) * 0.42, ((k / 5) | 0) % 3 ? C.mar : C.wht, 1); } urn(x + (x < MX ? -1.2 : 1.2), z + (z < SZM ? -1.2 : 1.2), MY); }
   box(deco, MX - 5.4, MX + 5.4, MY + MH, MY + MH + 0.5, SZM - 5.4, SZM + 5.4, cream);
   { const g = new THREE.PlaneGeometry(10.4, 10.4, 12, 12), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setZ(i, -1.4 * Math.cos(x / 10.4 * Math.PI) * Math.cos(y / 10.4 * Math.PI)); } g.computeVertexNormals(); const m = new THREE.Mesh(g, goldFab); m.rotation.x = Math.PI / 2; m.position.copy(V(MX, MY + MH - 0.05, SZM)); deco.add(m); }
   for (const [a, b] of [[[MX - 5, 0, SZM - 5], [MX + 5, 0, SZM - 5]], [[MX + 5, 0, SZM - 5], [MX + 5, 0, SZM + 5]], [[MX + 5, 0, SZM + 5], [MX - 5, 0, SZM + 5]], [[MX - 5, 0, SZM + 5], [MX - 5, 0, SZM - 5]]]) { a[1] = b[1] = MY + MH - 0.2; for (let u = 0; u < 1; u += 0.25) { const p0 = a.map((v, i) => v + (b[i] - v) * u), p1 = a.map((v, i) => v + (b[i] - v) * (u + 0.25)); garland(p0, p1, 0.8, [C.mar, C.yel, C.red]); } }
   for (let k = 0; k < 24; k++) { const a = k / 24 * 6.28; strand(MX + Math.cos(a) * 4.6, MY + MH - 0.3, SZM + Math.sin(a) * 4.6, 2.2 + (k % 3) * 0.5, [C.wht, C.mar]); }
   for (const [a, b] of [[-1.2, -0.8], [0.8, 1.2]]) for (const [cc, d] of [[-1.2, 1.2]]) { box(deco, MX + a, MX + b, MY, MY + 0.8, SZM + cc, SZM + d, brass); box(deco, MX + cc, MX + d, MY, MY + 0.8, SZM + a, SZM + b, brass); }
-  for (const [x, z] of [[-11, SZM - 11], [-11, SZM + 11], [-1, SZ0 + 3], [-1, SZ1 - 3]]) box(deco, x - 1.5, x + 1.5, MY, MY + 1.6, z - 2.5, z + 2.5, velvet);
+  for (const [x, z] of [[-1, SZM - 11], [-1, SZM + 11], [7.5, SZ0 + 3], [7.5, SZ1 - 3]]) box(deco, x - 1.5, x + 1.5, MY, MY + 1.6, z - 2.5, z + 2.5, velvet);
 
   // ---------- kitchen, pool, bar: life at the north end
-  for (const [x, z] of [[-30, -168], [-18, -172], [-18, -158]]) box(gH, x - 1.8, x + 1.8, 10.4, 10.5, z - 1.8, z + 1.8, panelGlow, false);
-  for (const [x, z, h] of [[-23.5, -176.5, 3.6], [-21, -176.5, 3.6], [-16, -166, 3.6]]) { cyl(deco, x, h, h + 1.1, z, 0.6, steel, 14); }
+  for (const [x, z] of [[-30.8, -172.5]]) box(gH, x - 1.8, x + 1.8, 10.4, 10.5, z - 1.8, z + 1.8, panelGlow, false);
+  for (const [x, z, h] of [[-34, -177.1, 3.6], [-31.5, -177.1, 3.6], [-29, -177.1, 3.6]]) { cyl(deco, x, h, h + 1.1, z, 0.6, steel, 14); }
   { const wm = new THREE.MeshPhysicalMaterial({ color: 0x46b7d6, roughness: 0.03, metalness: 0.1, transparent: true, opacity: 0.62, envMapIntensity: 1.8 }); const w = new THREE.Mesh(new THREE.PlaneGeometry(30, 20), wm); w.rotation.x = -Math.PI / 2; w.position.copy(V(17, 0.46, -160)); deco.add(w);
     for (let i = 0; i < 20; i++) { const x = 3 + r() * 28, z = -169 + r() * 18; if (i % 2) { cyl(deco, x, 0.42, 0.6, z, 0.4, linen, 12); box(deco, x - 0.1, x + 0.1, 0.6, 0.95, z - 0.1, z + 0.1, lantern, false); } else fl(x, 0.5, z, C.ros, 2); } }
   for (let x = 4; x < 42; x += 3) lights_([x, 9.3, -146], [x + 1.5, 9.3, -131], 1);
@@ -284,7 +284,7 @@ export function dressWorld(c) {
     for (let x = xm - cl / 2 + 1.5; x < xm + cl / 2 - 1; x += 3) cyl(deco, x, 3, 3.9, z0 + 4.25, 0.75, steel, 16);
     return { xm, zm, cl };
   }
-  const TA = tent(-30, 16, -125, -106), TB = tent(21, 40, -124, -108);
+  const TA = tent(-30, 16, -88, -68), TB = tent(21, 40, -87, -70);
 
   // ---------- a few cars driving past on the public road
   function carMesh(col) {
@@ -311,7 +311,7 @@ export function dressWorld(c) {
   lights.agni = fire(MX, MY + 0.8, SZM, 0.9, 90);
   fire(24, 1.9, -138.5, 1.1, 0);
   // hall and stage light
-  for (const [x, z] of [[8, -35], [24, -70]]) { const L = new THREE.PointLight(0xffd4a0, 900, 0, 2); L.position.copy(V(x, HH - 2.5, z)); live.push(L); }
+  for (const [x, z] of [[18, -20], [26, -44]]) { const L = new THREE.PointLight(0xffd4a0, 900, 0, 2); L.position.copy(V(x, HH - 2.5, z)); live.push(L); }
   { const s_ = new THREE.SpotLight(0xfff0dc, 2600, 0, 0.42, 0.55, 2); s_.position.copy(V(22, HH - 1, SZM)); s_.target.position.copy(V(MX, MY + 2, SZM)); live.push(s_, s_.target); lights.stage = s_; }
 
   // ---------- petal shower over the mandap
@@ -372,19 +372,19 @@ export function dressWorld(c) {
   A({ kind: 'groom', path: ring, speed: 0.9, ph: 0, y: MY });
   A({ kind: 'bride', path: ring, speed: 0.9, ph: -0.36, y: MY });
   A({ kind: 'priest', pose: 'floor', x: MX - 4, z: SZM - 3.8, y: MY, ry: face(MX - 4, SZM - 3.8, MX, SZM), act: 'offer' });
-  for (const [x, z] of [[-11, SZM - 12.5], [-11, SZM - 9.5], [-11, SZM + 9.5], [-11, SZM + 12.5]]) A({ kind: r() < 0.5 ? 'elder' : 'woman', pose: 'sit', x: x + 0.2, z, y: MY + 0.1, ry: Math.PI / 2, act: 'clap' });
-  for (const [x, z] of [[-0.6, SZM + 6.8], [0.8, SZM + 7.6], [-0.6, SZM - 6.8], [0.8, SZM - 7.8]]) A({ kind: r() < 0.6 ? 'woman' : 'man', x, z, y: MY, ry: -1.6, act: 'clap' });
-  A({ kind: 'photo', x: 4.6, z: SZM + 3.5, y: P, ry: -Math.PI / 2 - 0.3, act: 'photo' }); A({ kind: 'photo', x: 2.4, z: SZM - 6.5, y: MY, ry: -1.1, act: 'photo' });
-  for (let i = 0; i < 16; i++) { const x = 6.8 + r() * 2.6, z = SZM + (i % 2 ? 1 : -1) * (5 + r() * 9); A({ kind: r() < 0.55 ? 'woman' : r() < 0.2 ? 'child' : 'man', x, z, y: P, ry: face(x, z, MX, SZM) + (r() - 0.5) * 0.4, act: r() < 0.5 ? 'clap' : 'idle' }); }
-  for (let i = 0; i < 4; i++) A({ kind: 'waiter', act: 'tray', path: i < 2 ? [[34, -90], [34, -8], [25.6, -8], [25.6, -90]] : [[16.5, -90], [16.5, -8], [7.5, -8], [7.5, -90]], speed: 2.2, ph: i * 30, y: P });
+  for (const [x, z] of [[-1, SZM - 12.5], [-1, SZM - 9.5], [-1, SZM + 9.5], [-1, SZM + 12.5]]) A({ kind: r() < 0.5 ? 'elder' : 'woman', pose: 'sit', x: x + 0.2, z, y: MY + 0.1, ry: Math.PI / 2, act: 'clap' });
+  for (const [x, z] of [[8.2, SZM + 6.8], [9.4, SZM + 7.6], [8.2, SZM - 6.8], [9.4, SZM - 7.8]]) A({ kind: r() < 0.6 ? 'woman' : 'man', x, z, y: MY, ry: -1.6, act: 'clap' });
+  A({ kind: 'photo', x: 15.6, z: SZM + 3.5, y: P, ry: -Math.PI / 2 - 0.3, act: 'photo' }); A({ kind: 'photo', x: 7.6, z: SZM - 10.5, y: MY, ry: -1.1, act: 'photo' });
+  for (let i = 0; i < 16; i++) { const x = 10.8 + r() * 3, z = SZM + (i % 2 ? 1 : -1) * (5.6 + r() * 8.5); A({ kind: r() < 0.55 ? 'woman' : r() < 0.2 ? 'child' : 'man', x, z, y: P, ry: face(x, z, MX, SZM) + (r() - 0.5) * 0.4, act: r() < 0.5 ? 'clap' : 'idle' }); }
+  for (let i = 0; i < 4; i++) A({ kind: 'waiter', act: 'tray', path: [[24.5, -48], [24.5, -4], [35.2, -4], [35.2, -48]], speed: 2.2, ph: i * 24, y: P });
   // north end: chefs, bar, chill zone, pool, tents
-  for (const [x, z, ry] of [[-18, -174.6, Math.PI], [-21.4, -170, -Math.PI / 2], [-16.5, -170.2, 0], [-13.1, -166, -Math.PI / 2]]) A({ kind: 'chef', x, z, y: 0.6, ry, act: 'cook' });
+  for (const [x, z, ry] of [[-31, -175.3, Math.PI], [-34, -171.7, -Math.PI / 2], [-26.6, -171.7, Math.PI / 2]]) A({ kind: 'chef', x, z, y: 0.6, ry, act: 'cook' });
   A({ kind: 'staff', x: 35.5, z: -136, y: 0.6, ry: Math.PI, act: 'work', c: { top: '#1b1b1b' } });
   for (const x of [31.5, 34, 36.5, 39]) if (x !== 36.5) A({ kind: r() < 0.5 ? 'woman' : 'man', pose: 'sit', x, z: -142.3, y: 2.05, ry: Math.PI, act: 'talk' });
   for (const [x, z, ry] of [[9, -143, 0], [13, -143, 0], [17, -143, 0], [7.4, -139, Math.PI / 2], [7.4, -135.5, Math.PI / 2]]) A({ kind: r() < 0.5 ? 'woman' : 'man', pose: 'sit', x, z, y: 0.65, ry, act: 'talk' });
   pp.circle(24, -138.5, 4, 3.6, { y: 0.6 });
   for (const [x, z] of [[33.5, -158], [33.5, -164]]) A({ kind: r() < 0.5 ? 'woman' : 'man', x, z, y: 0.6, ry: -Math.PI / 2, act: 'talk' });
-  for (const T_ of [TA, TB]) { for (let x = T_.xm - T_.cl / 2 + 2; x < T_.xm + T_.cl / 2 - 1; x += 5) A({ kind: 'chef', x, z: (T_ === TA ? -125 : -124) + 1.8, ry: 0, act: 'cook' }); for (let i = 0; i < (T_ === TA ? 9 : 5); i++) { const x = T_.xm + (r() - 0.5) * T_.cl, z = T_.zm + (r() - 0.2) * 6; A({ kind: r() < 0.5 ? 'woman' : r() < 0.2 ? 'child' : 'man', x, z, ry: r() * 6.28, act: r() < 0.5 ? 'talk' : 'idle', prop: 'plate' }); } }
+  for (const T_ of [TA, TB]) { for (let x = T_.xm - T_.cl / 2 + 2; x < T_.xm + T_.cl / 2 - 1; x += 5) A({ kind: 'chef', x, z: (T_ === TA ? -88 : -87) + 1.8, ry: 0, act: 'cook' }); for (let i = 0; i < (T_ === TA ? 9 : 5); i++) { const x = T_.xm + (r() - 0.5) * T_.cl, z = T_.zm + (r() - 0.2) * 6; A({ kind: r() < 0.5 ? 'woman' : r() < 0.2 ? 'child' : 'man', x, z, ry: r() * 6.28, act: r() < 0.5 ? 'talk' : 'idle', prop: 'plate' }); } }
 
   // ---------- build the instanced flowers and fairy lights
   { const g = new THREE.IcosahedronGeometry(0.15, 1), m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85 }), im = new THREE.InstancedMesh(g, m, FL.length), m4 = new THREE.Matrix4(), col = new THREE.Color(), q = new THREE.Quaternion(), s_ = new THREE.Vector3();

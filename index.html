@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Aangan Estate</title>
 <meta name="claude:search" content="A showcase website for a wedding and puja estate with a live cinematic 3D film that plays as the page opens. A Welcome button runs a guided film tour from the gate through reception, the grounds, the puja hall, the residences and a wedding ceremony in the marriage hall. Below are the spaces, event types, a gallery of rendered stills and an enquiry form, with a link to the full architectural model.">
-<meta name="description" content="A walled 30,000 sq ft estate with a puja hall, family residences and a 5,000 sq ft pillar-free marriage hall.">
+<meta name="description" content="A walled 30,000 sq ft estate with a puja hall, family residences and a 2,400 sq ft pillar-free marriage hall.">
 <meta name="theme-color" content="#3d0c17">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -119,6 +119,7 @@ figure.ready .ph img{opacity:1}.card:hover .ph img{transform:scale(1.03)}
 .rail figure{flex:0 0 min(78vw,560px);scroll-snap-align:start}
 .rail .ph{aspect-ratio:3/2;border-radius:16px;overflow:hidden;background:linear-gradient(120deg,#2a1218,#4a1a26)}
 .rail img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s}.rail figure.ready img{opacity:1}
+.rail figure:last-child{order:0}@media (max-width:760px){.rail figure:last-child{order:-1}}
 .rail figcaption{padding:10px 2px 0;color:var(--soft);font-size:15px}
 .nav2{display:flex;gap:10px}.nav2 button{background:var(--panel);color:var(--ink);border:1px solid var(--line);width:48px;padding:0;justify-content:center}
 
@@ -159,7 +160,7 @@ footer a{opacity:.85}
   <div class="copy">
     <p class="where">Puja hall · Family residences · Marriage hall</p>
     <h1>Aangan Estate</h1>
-    <p class="sum">A walled 30,000 sq ft estate where the havan, the getting ready and the wedding itself all happen under one gate, with a 5,000 sq ft pillar-free hall at its heart.</p>
+    <p class="sum">A walled 30,000 sq ft estate where the havan, the getting ready and the wedding itself all happen under one gate, with a 2,400 sq ft pillar-free hall at its heart.</p>
     <div class="cta">
       <button id="welcome" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3.5v13l11-6.5z" fill="currentColor"/></svg>Welcome</button>
       <a class="btn ghost" href="model.html">Explore the architecture</a>
@@ -187,7 +188,7 @@ footer a{opacity:.85}
       </div>
       <div class="figs">
         <div><b>30,000</b><span>sq ft walled plot, 100′ × 300′</span></div>
-        <div><b>5,000</b><span>sq ft pillar-free marriage hall</span></div>
+        <div><b>2,400</b><span>sq ft pillar-free marriage hall, 40′ × 60′</span></div>
         <div><b>2</b><span>floors of family rooms and the puja hall</span></div>
         <div><b>20</b><span>car spaces: 18 along the front, 2 at reception</span></div>
       </div>
@@ -262,7 +263,7 @@ footer a{opacity:.85}
 <script>
 {
   const SPACES = [
-    ['hall', 'Marriage hall', '5,000 sq ft, no pillars', 'Fifty by a hundred feet under a steel-truss roof, with the stage and mandap along the west wall and room for round-table seating.'],
+    ['hall', 'Marriage hall', '2,400 sq ft, no pillars', 'Forty by sixty feet under a steel-truss roof, with the stage and mandap along the west wall and room for round-table seating.'],
     ['puja', 'Puja and havan hall', 'Ground floor, glass front', 'A 20′ × 25′ hall behind the full-height glass facade, set for a havan with the family seated around the kund.'],
     ['bride', 'Residences', 'First floor', 'Family rooms with attached baths, an open lounge and the room where the bride gets ready.'],
     ['office', 'Reception and owner’s suite', 'By the gate', 'Front desk, planners’ office and a private suite, with two car spaces at the door.'],
@@ -271,10 +272,10 @@ footer a{opacity:.85}
   ];
   document.getElementById('spacegrid').innerHTML = SPACES.map(s => `<figure class="card"><div class="ph"><img data-shot="${s[0]}" alt="${s[1]}"></div><figcaption><span class="tag">${s[2]}</span><h3>${s[1]}</h3><p>${s[3]}</p></figcaption></figure>`).join('');
   const EVENTS = [
-    ['Wedding ceremony', 'About 250 seated · 450 standing', 'Mandap on the stage, round tables or rows in the hall, and the lawns for the baraat.', 100],
+    ['Wedding ceremony', 'About 120 seated · 220 standing', 'Mandap on the stage, round tables or rows in the hall, and the lawns for the baraat.', 55],
     ['Puja and havan', 'About 40 seated on the floor', 'The ground-floor hall with the kund at its centre and the foyer for shoes and prasad.', 16],
     ['Mehendi and sangeet', 'About 150 on the deck and lawns', 'Pool deck, chill zone and the bar, with the fire pit for the evening.', 60],
-    ['Reception dinner', 'About 300 across hall and tents', 'Buffet under the tents on the tent ground, served from the kitchen complex.', 120],
+    ['Reception dinner', 'About 300 across hall and tents', 'Buffet under the tents on the tent ground, served from the kitchen by the pool.', 120],
   ];
   document.getElementById('events').innerHTML = EVENTS.map(e => `<div class="ev"><h3>${e[0]}</h3><span class="cap">${e[1]}</span><p>${e[2]}</p><div class="bars"><i style="width:${Math.round(e[3] / 1.2)}%"></i></div></div>`).join('');
   const GAL = [['aerial', 'The estate from above at dusk'], ['gate', 'The floral gate and front parking'], ['gatehouse', 'Guard, power and surveillance rooms'], ['office', 'Reception'], ['pond', 'The lotus pond on the front lawn'], ['garden', 'The flower garden and fountain'], ['facade', 'The forecourt and glass facade'], ['puja', 'Havan in the puja hall'], ['bride', 'Getting ready upstairs'], ['hall', 'The marriage hall'], ['mandap', 'Pheras under the mandap'], ['tents', 'The tent ground'], ['pool', 'Pool deck, bar and kitchen']];
@@ -291,8 +292,6 @@ footer a{opacity:.85}
   });
 }
 </script>
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 <script type="module" src="site.js"></script>
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>

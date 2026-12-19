@@ -106,9 +106,9 @@ const SHOTS_RAW = [
   ],
   [ // back down past the havan, out along the drive, into the hall for the pheras, out into the night
     [126.5, 32.4, 7, 38.3, 18, 4, 27], [131, 45, 7, 37, 50, 6.5, 18],
-    [137, 50.5, 7.2, 6, 40, 7, -6], [141.5, 42, 7.2, -6, 30, 7, -8], [146, 32, 7.8, -9, 14, 6, -30], [152, 30, 8.5, -49, -4.5, 8, -49],
-    [160, 13, 8.4, -49.3, -4.5, 7.4, -49], [167, 7.4, 10, -37, -4.5, 7, -49], [173.5, 7.4, 10, -61, -4.5, 7, -49],
-    [179, 21, 12, -76, 0, 6, -46], [185, 41, 9.5, -66, 52, 14, -120], [192, 78, 46, -92, 12, 3, -150],
+    [137, 50.5, 7.2, 6, 40, 7, -6], [141.5, 42, 7.2, -6, 30, 7, -8], [146, 32, 7.8, -9, 14, 6, -30], [152, 30, 8.5, -31, 4.2, 8, -31],
+    [160, 19, 8.4, -31.3, 4.2, 7.4, -31], [167, 15.5, 10, -21, 4.2, 7, -31], [173.5, 15.5, 10, -41, 4.2, 7, -31],
+    [179, 25, 12, -47, 6, 6, -28], [185, 41, 9.5, -52, 52, 14, -120], [192, 78, 46, -92, 12, 3, -150],
     [200, 70, 95, -215, 12, 0, -70], [209, -70, 150, 60, 12, 0, -40], [215, -95, 185, 95, 12, 0, -40],
   ],
 ];
@@ -133,7 +133,7 @@ const CHAPTERS = [
   [58, 'The grounds', 'Lawns, the lotus pond, the garden and the glass-fronted house'],
   [88, 'Puja and havan hall', 'The ground-floor hall, set for a havan'],
   [105, 'The residences', 'Family rooms, a lounge and the bride getting ready upstairs'],
-  [133, 'The ceremony', 'A 5,000 sq ft pillar-free marriage hall'],
+  [133, 'The ceremony', 'A 2,400 sq ft pillar-free marriage hall'],
   [183, 'After dark', 'Pool deck, bar, kitchen and the tent ground'],
 ].map(c => [c[0] * SP, c[1], c[2]]);
 const _p = new THREE.Vector3(), _t = new THREE.Vector3(), _s = new THREE.Vector3();
@@ -184,9 +184,9 @@ function heroCam(t) {
 
 // ---- gallery stills, rendered from the same world
 const SHOTS = {
-  gate: [[60, 16, 178], [38, 9, 118]], hall: [[30, 9, -28], [-4, 7, -49]], mandap: [[6.5, 8.5, -43], [-4.5, 7.5, -49]], puja: [[27.5, 7, 35.5], [20, 3, 27]],
+  gate: [[60, 16, 178], [38, 9, 118]], hall: [[32, 9, -8], [4.2, 7, -31]], mandap: [[15, 8.5, -24], [4.2, 7.5, -31]], puja: [[27.5, 7, 35.5], [20, 3, 27]],
   bride: [[14, 18.5, 31], [4.4, 16.2, 37]], office: [[-9.5, 6.2, 99], [-16, 4.5, 111]], facade: [[32, 8, 92], [18, 12, 41]], pool: [[50, 15, -118], [15, 2, -156]],
-  aerial: [[-120, 175, 120], [10, 0, -30]], gatehouse: [[42, 6.2, 104], [58, 5, 104]], tents: [[22, 12, -92], [-2, 4, -118]], pond: [[-7, 8, 99], [11, 1, 80]], garden: [[-4, 9, 86], [-18, 1, 64]],
+  aerial: [[-120, 175, 120], [10, 0, -30]], gatehouse: [[42, 6.2, 104], [58, 5, 104]], tents: [[30, 13, -104], [-2, 4, -78]], pond: [[-7, 8, 99], [11, 1, 80]], garden: [[-4, 9, 86], [-18, 1, 64]],
 };
 async function renderStills() {
   const imgs = [...document.querySelectorAll('img[data-shot]')]; if (!imgs.length) return;

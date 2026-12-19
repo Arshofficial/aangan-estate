@@ -9,7 +9,7 @@ const W=36.5,D=41.5,P=1.5,C1=12,F2=12.75,C2=23.25,R=24,PAR=27,T=0.75,IT=0.4;
 const GN=D*0.6;          // north glazing starts here (front 40% of depth)
 const EN=D*0.8;          // main entrance: front 20% of depth on the north side
 const SC=20.5;           // stair core x30–36.5, z SC–EN ; store z14–SC ; foyer z EN–D
-const HX0=-13.5,HX1=36.5,HZ0=-100,HH=15;    // marriage hall 50' × 100' behind (z −100 → 0), east wall flush with the block
+const HX0=-3.5,HX1=36.5,HZ0=-60,HH=15;    // marriage hall 40' × 60' behind (z −60 → 0), east wall flush with the block
 const PX0=-38.5,PX1=61.5,PZ0=-179.25,PZ1=120.75; // plot 100' × 300', complex centred
 const OX=W/2,OZ=D/2;
 const V=(x,y,z)=>new THREE.Vector3(x-OX,y,z-OZ);
@@ -180,24 +180,24 @@ for(const x of[3,7,11,15,19,23]){const u=box(gR,x-1.2,x+1.2,R,R+2.2,1.2,2.4,mat.
 
 // ================= MARRIAGE HALL (behind, shared wall) =================
 // Its east wall (x = 36.5) runs in line with the block's east wall. Stage on the west long wall.
-const HC=(HX0+HX1)/2,SZ0=-70,SZ1=-28,SZM=(SZ0+SZ1)/2,sx=HX0+.5,sd=16;
+const HC=(HX0+HX1)/2,SZ0=-46,SZ1=-16,SZM=(SZ0+SZ1)/2,sx=HX0+.5,sd=13;
 box(gH,HX0,HX1,0,P,HZ0,0,mat.plinth);box(gH,HX0,HX1,P,P+.02,HZ0,-.4,mat.hallFloor,false);
 wall(gH,'z',HX0,HZ0,0,P,HH,1,mat.white);                                   // west wall, stage side
-wall(gH,'z',HX1,HZ0,0,P,HH,1,mat.white,[[-70,-62],[-10,-2]],9);   // east wall: entrances, first one right where the hall starts
+wall(gH,'z',HX1,HZ0,0,P,HH,1,mat.white,[[-48,-40],[-10,-2]],9);   // east wall: entrances, first one right where the hall starts
 wall(gH,'x',HZ0,HX0,HX1,P,HH,1,mat.white);                                 // north end
-wall(gH,'x',0,HX0,0,P,HH,1,mat.white,[[-9.5,-5.5]],8,mat.door);            // short south stretch beside the block
+wall(gH,'x',0,HX0,0,P,HH,1,mat.white);            // short south stretch beside the block
 box(gH,0,W,C1,HH,-.5,0,mat.white);
-for(const z of[-92,-82,-18,-9])win(gH,'z',HX0,z,4,P+4,7);
-for(const z of[-92,-82,-52,-44,-34,-22])win(gH,'z',HX1,z,4,P+4,7);
-for(const x of[-2,25])win(gH,'x',HZ0,x,4,P+4,7);
-for(const z of[-6,-66])box(gH,HX1,HX1+4.5,P+9.5,P+10,z-6,z+6,mat.white); // door canopies
+for(const z of[-55,-9])win(gH,'z',HX0,z,4,P+4,7);
+for(const z of[-34,-26,-18])win(gH,'z',HX1,z,4,P+4,7);
+for(const x of[1,7])win(gH,'x',HZ0,x,4,P+4,7);
+for(const z of[-6,-44])box(gH,HX1,HX1+4.5,P+9.5,P+10,z-6,z+6,mat.white); // door canopies
 // entrance landings, steps and ramps on the east side
 box(gH,HX1,HX1+4.5,0,P,-11,-1,mat.plinth);box(gH,HX1+4.5,HX1+5.5,0,1,-11,-1,mat.plinth);box(gH,HX1+5.5,HX1+6.5,0,.5,-11,-1,mat.plinth);ramp(gH,HX1+.5,HX1+4.5,-11,-11-12*P,P);
-box(gH,HX1,HX1+4,0,P,-71,-61,mat.plinth);box(gH,HX1+4,HX1+5,0,1,-71,-61,mat.plinth);box(gH,HX1+5,HX1+6,0,.5,-71,-61,mat.plinth);
+box(gH,HX1,HX1+4,0,P,-49,-39,mat.plinth);box(gH,HX1+4,HX1+5,0,1,-49,-39,mat.plinth);box(gH,HX1+5,HX1+6,0,.5,-49,-39,mat.plinth);
 sign(gH,'Marriage hall',12,1.8,HX1+.56,P+11.6,-6,Math.PI/2,'#7a1f2b','#e7c46a');
 // toilet block at the north end: gents, ladies, accessible
-wall(gH,'x',-88,12,HX1,P,10,IT,mat.inner,[[14.5,17.5],[22.5,25.5],[30.5,34]]);
-for(const x of[12,20.5,28.5])wall(gH,'z',x,HZ0,-88,P,10,IT,mat.inner);
+wall(gH,'x',-50,12,HX1,P,10,IT,mat.inner,[[14.5,17.5],[22.5,25.5],[30.5,34]]);
+for(const x of[12,20.5,28.5])wall(gH,'z',x,HZ0,-50,P,10,IT,mat.inner);
 // stage along the west wall, spanning the stretch between the old door positions
 box(gH,sx,sx+sd,P,P+3.5,SZ0,SZ1,mat.white);box(gH,sx,sx+sd,P+3.5,P+3.6,SZ0,SZ1,mat.stageTop,false);
 box(gH,sx+sd,sx+sd+.3,P+3.2,P+3.6,SZ0,SZ1,mat.gold);
@@ -207,17 +207,17 @@ box(gH,sx,sx+.7,P+3.6,HH-.5,SZ0+1,SZ1-1,mat.maroon);box(gH,sx+.7,sx+.85,P+4,HH-1
 }
 // aisle carpet, guest tables, chandeliers
 box(gH,sx+sd+4.4,HX1-2,P+.02,P+.08,SZM-2,SZM+2,mat.carpet,false);
-{const tg=new THREE.CylinderGeometry(2.6,2.6,2.6,28);for(const x of[12,21,30])for(const z of[-82,-72,-60,-38,-26,-15]){const t=new THREE.Mesh(tg,mat.cloth);t.position.copy(V(x,P+1.3,z));t.castShadow=true;gH.add(t)}}
+{const tg=new THREE.CylinderGeometry(2.6,2.6,2.6,28);for(const x of[19,30])for(const z of[-46,-37.6,-24.4,-15.8,-7.2]){const t=new THREE.Mesh(tg,mat.cloth);t.position.copy(V(x,P+1.3,z));t.castShadow=true;gH.add(t)}}
 const chand=new THREE.IcosahedronGeometry(1.1,1);
-for(const z of[-20,-49,-80]){const c=new THREE.Mesh(chand,mat.bulb);c.position.copy(V(21.5,HH-2.5,z));gH.add(c);box(gH,21.45,21.55,HH-1.5,HH,z-.05,z+.05,mat.gold,false)}
+for(const z of[-12,-31,-46]){const c=new THREE.Mesh(chand,mat.bulb);c.position.copy(V(24.5,HH-2.5,z));gH.add(c);box(gH,24.45,24.55,HH-1.5,HH,z-.05,z+.05,mat.gold,false)}
 // roof (hidden in the ground-floor cut so the column-free span shows)
 box(gHR,HX0-.5,HX1+.5,HH,HH+.7,HZ0-.5,-.2,mat.soffit);box(gHR,HX0,HX1,HH+.7,HH+.75,HZ0,-.5,mat.roof,false);
 wall(gHR,'z',HX0,HZ0,0,HH+.7,HH+2.5,.8,mat.white);wall(gHR,'z',HX1,HZ0,0,HH+.7,HH+2.5,.8,mat.white);wall(gHR,'x',HZ0,HX0,HX1,HH+.7,HH+2.5,.8,mat.white);
 box(gHR,HX0-.6,HX1+.6,HH+2.5,HH+2.8,HZ0-.6,HZ0+.4,mat.cornice);box(gHR,HX0-.6,HX0+.4,HH+2.5,HH+2.8,HZ0,0,mat.cornice);box(gHR,HX1-.4,HX1+.6,HH+2.5,HH+2.8,HZ0,0,mat.cornice);
 // rooftop solar PV and package AC units (kept solid in the interior view)
-for(let k=0;k<7;k++){const p=new THREE.Mesh(new THREE.BoxGeometry(32,.15,6),mat.pv);p.position.copy(V(5,HH+2,-93+k*12.5));p.rotation.x=.26;p.castShadow=true;p.userData.keep=1;gHR.add(p)}
-for(const z of[-35,-60,-80]){const u=box(gHR,26,32,HH+.75,HH+4.5,z-2.5,z+2.5,mat.cloth);u.userData.keep=1;const f=cyl(gHR,29,HH+4.5,HH+4.6,z,1.6,mat.alum);f.userData.keep=1}
-{const t=cyl(gHR,30,HH+.75,HH+4.75,-95,2,mat.tankM);t.userData.keep=1}
+for(let k=0;k<4;k++){const p=new THREE.Mesh(new THREE.BoxGeometry(22,.15,6),mat.pv);p.position.copy(V(9,HH+2,-54+k*12.5));p.rotation.x=.26;p.castShadow=true;p.userData.keep=1;gHR.add(p)}
+for(const z of[-14,-30,-46]){const u=box(gHR,26,32,HH+.75,HH+4.5,z-2.5,z+2.5,mat.cloth);u.userData.keep=1;const f=cyl(gHR,29,HH+4.5,HH+4.6,z,1.6,mat.alum);f.userData.keep=1}
+{const t=cyl(gHR,30,HH+.75,HH+4.75,-55,2,mat.tankM);t.userData.keep=1}
 
 // ================= SITE: 100' × 300' plot =================
 const plane=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000),mat.earth);plane.rotation.x=-Math.PI/2;plane.position.y=-.05;plane.receiveShadow=true;site.add(plane);
@@ -226,7 +226,7 @@ box(site,28.5,48.5,0,.06,62,PZ1,mat.pave,false);             // road in from the
 box(site,-6,28.5,0,.06,100,112,mat.pave,false);              // branch west to the reception
 box(site,-6,8,0,.07,94,118,mat.pave,false);for(const z of[94.2,106,117.8])box(site,-6,8,.07,.1,z-.2,z+.2,mat.stripe,false); // 2-car reception parking
 box(site,-6,58,0,.06,44.5,62,mat.pave,false);                 // forecourt
-box(site,43.5,58,0,.06,-128,44.5,mat.pave,false);            // east drive past the entrance and hall doors to the tent ground
+box(site,43.5,58,0,.06,-92,44.5,mat.pave,false);            // east drive past the entrance and hall doors to the tent ground
 // open car parking on the 30' strip between the compound wall and the road:
 // 2 rows of 90° stalls, 8'2" × 14'9" each (tandem, so the back row is valet / event-marshalled), gate mouth and walk-in path kept clear
 const PK=PZ1+.7,PKD=29.5,SW=8.2,PKA=[...Array(8)].map((_,i)=>PX0+i*SW),PKB=[53.3];
@@ -288,19 +288,18 @@ function car(x,z,c,ry=0){const g=new THREE.Group(),m=S(c,{metalness:.5,roughness
    box(G,cx+s*5.5-1.8,cx+s*5.5+1.8,1,1.25,cz-2.9,cz-2.1,mat.trunk);box(G,cx+s*5.5-1.6,cx+s*5.5+1.6,0,1,cz-2.7,cz-2.3,mat.plinth)}}
 // tent ground beyond the marriage hall, reached by the east drive
 
-// kitchen complex: single storey in the north-west corner, its glass front facing the pool
-{const x0=-37.8,x1=-9.8,z0=-178.5,z1=-150.5,h=11,p=.6;
+// kitchen: single storey, 12' × 14', in the north-west corner, its glass front facing the pool
+{const x0=-37.8,x1=-23.8,z0=-178.5,z1=-166.5,h=11,p=.6;
  box(gH,x0,x1,0,p,z0,z1,mat.plinth);box(gH,x0,x1,p,p+.02,z0,z1,mat.floorIn,false);
  wall(gH,'x',z0,x0,x1,p,h,T,mat.white);wall(gH,'z',x0,z0,z1,p,h,T,mat.white);
- wall(gH,'x',z1,x0,x1,p,h,T,mat.white,[[-22,-18]],7.5,mat.door);           // service door towards the tent ground
- curtain(gH,'z',x1,z0,z1,p,h-.6,'v',[-167,-162]);box(gH,x1-.4,x1+.4,h-.6,h,z0,z1,mat.span);
- wall(gH,'z',-26,z0,z1,p,h,IT,mat.inner,[[-172,-169],[-162,-159]]);       // main kitchen | store, wash, staff toilet
- wall(gH,'x',-164.5,x0,-26,p,h,IT,mat.inner);wall(gH,'x',-157,x0,-26,p,h,IT,mat.inner,[[-31,-28.5]]);
- box(gH,-24.5,-12,p,p+3,-177.5,-175.5,mat.cornice);box(gH,-24.5,-22.5,p,p+3,-175.5,-160,mat.cornice);box(gH,-19,-14,p,p+3,-169,-163,mat.steel);
- for(const x of[-34,-29.5])win(gH,'x',z0,x,3,p+4,3);win(gH,'z',x0,-171,4,p+3.5,4);
- box(gH,x1,x1+5,h-1.6,h-1.2,z0+2,z1-2,mat.white);
+ wall(gH,'x',z1,x0,x1,p,h,T,mat.white,[[-33,-29.5]],7.5,mat.door);           // service door towards the tent ground
+ curtain(gH,'z',x1,z0,z1,p,h-.6,'v',[-174,-170.5]);box(gH,x1-.4,x1+.4,h-.6,h,z0,z1,mat.span);
+ box(gH,-37.4,-24.6,p,p+3,-178.1,-176.1,mat.cornice);box(gH,-37.4,-35.4,p,p+3,-176.1,-167.6,mat.cornice);box(gH,-32,-28.5,p,p+3,-173.2,-170.2,mat.steel); // counters + prep island
+ win(gH,'x',z0,-31,3,p+4,3);win(gH,'z',x0,-172,3,p+3.5,4);
+ box(gH,x1,x1+4,h-1.6,h-1.2,z0+1,z1-1,mat.white);
+ box(site,x1,-6,0,.07,-174.5,-170.5,mat.pave,false);   // path across the lawn to the pool deck
  box(gHR,x0-.5,x1+.5,h,h+.6,z0-.3,z1+.5,mat.white);box(gHR,x0-.6,x1+.6,h+.6,h+.9,z0-.4,z1+.6,mat.cornice);
- const ch=box(gHR,-20,-17,h+.6,h+6,-177,-174,mat.steel);ch.userData.keep=1;}
+ const ch=box(gHR,-34,-31.5,h+.6,h+6,-178,-175.5,mat.steel);ch.userData.keep=1;}
 // pool + deck in front of the kitchen: barbecue, showers, chill zone, bar
 {const DX0=-6,DX1=42,DZ0=-177,DZ1=-130,X0=2,X1=32,Z0=-170,Z1=-150;
  box(site,DX0,DX1,0,.6,DZ0,Z0,mat.deck);box(site,DX0,DX1,0,.6,Z1,DZ1,mat.deck);box(site,DX0,X0,0,.6,Z0,Z1,mat.deck);box(site,X1,DX1,0,.6,Z0,Z1,mat.deck);
