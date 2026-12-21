@@ -53,7 +53,12 @@ nav .arch{background:rgba(255,255,255,.14);color:#fff;min-height:42px;padding:0 
 #loader .track{height:3px;background:rgba(255,255,255,.15);border-radius:3px;overflow:hidden}
 #loadbar{height:100%;width:0;background:var(--gold);transition:width .4s}
 #loadmsg{margin-top:12px;font-size:14px;opacity:.8}
-#loader.fail #loadmsg{opacity:1;font-size:16px}
+#film[hidden]{display:none}
+#stillfilm{position:absolute;inset:0;overflow:hidden}
+#stillfilm img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.4s}
+#stillfilm img.on{opacity:1}#stillfilm img.go{animation:drift 9s linear both}#stillfilm.paused img{animation-play-state:paused}
+@keyframes drift{from{transform:scale(1.02)}to{transform:scale(1.1) translateX(-1%)}}
+@media(prefers-reduced-motion:reduce){#stillfilm img.go{animation:none}}
 
 /* tour mode */
 body.touring{overflow:hidden}
@@ -69,7 +74,7 @@ body.touring .copy,body.touring .shade,body.touring nav{display:none}
 #tour .row{display:flex;gap:10px;align-items:center}
 #tour .row button{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.3);min-height:44px;backdrop-filter:blur(6px)}
 #tchapters{display:flex;gap:4px;flex:1}
-#tour #tchapters button{flex:1;min-height:44px;padding:0;background:none;border:0;border-radius:0;display:flex;align-items:center;cursor:pointer}
+#tour #tchapters button{flex:1;backdrop-filter:none;min-height:44px;padding:0;background:none;border:0;border-radius:0;display:flex;align-items:center;cursor:pointer}
 #tchapters button span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 #tour #tchapters button::before{content:"";display:block;width:100%;height:4px;border-radius:2px;background:rgba(255,255,255,.28)}
 #tour #tchapters button.on::before{background:var(--gold)}
@@ -427,7 +432,8 @@ footer a{opacity:.85}
   });
 }
 </script>
-<script type="module" src="site.js"></script>
+<script src="fallback.js"></script>
+<script type="module" src="site.js" onerror="vedaraStills('film files did not load')"></script>
 <script type="module" src="booking.js"></script>
 </body>
 </html>

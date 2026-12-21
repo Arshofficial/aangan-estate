@@ -50,3 +50,7 @@ Nothing needs building. The site is plain HTML and JavaScript modules, with thre
 - **Camera path:** in `site.js`, each entry in `KEYS` is `[seconds, camera x,y,z, look-at x,y,z]`, in plan feet. `SP` scales the whole film's speed.
 - **Chapters:** the titles and the times they start are in `CHAPTERS`.
 - **Checking one moment:** open `/?t=60` to freeze the film at 60 seconds.
+
+## Without 3D graphics
+
+`fallback.js` plays the hero and the Welcome tour as a slideshow of `renders/` and `stills/` when WebGL is missing, is lost, or the film files fail to load. Open the page with `?no3d` to preview it. If a gallery camera changes in `site.js` (`SHOTS`), re-save the matching image in `stills/`.

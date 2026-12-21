@@ -19,10 +19,12 @@ const T0 = performance.now();
 const step = (msg, f) => { console.log('[load]', msg, Math.round(performance.now() - T0) + 'ms'); loadMsg.textContent = msg; loadBar.style.width = Math.round(f * 100) + '%'; return new Promise(r => setTimeout(r, 20)); };
 
 const canvas = $('film');
-canvas.addEventListener('webglcontextlost', () => console.warn('[load] context lost'));
+if (window.vedaraNo3D) throw new Error('3D film skipped');
+canvas.addEventListener('webglcontextlost', () => window.vedaraStills('graphics context lost'));
 let renderer;
+// a second, plainer attempt helps on machines where the high-performance GPU is unavailable
 try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }); }
-catch (e) { $('loader').classList.add('fail'); loadMsg.textContent = 'This browser could not start 3D graphics. Turn on hardware acceleration, or open the page in another browser.'; throw e; }
+catch { try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false }); } catch (e) { window.vedaraStills('WebGL unavailable'); throw e; } }
 let pr = Math.min(devicePixelRatio, mobile ? 1.5 : 1.75);
 renderer.setPixelRatio(pr);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -188,8 +190,8 @@ function heroCam(t) {
 // ---- gallery stills, rendered from the same world
 const SHOTS = {
   gate: [[60, 16, 178], [38, 9, 118]], hall: [[32, 9, -8], [4.2, 7, -31]], mandap: [[15, 8.5, -24], [4.2, 7.5, -31]], puja: [[27.5, 7, 35.5], [20, 3, 27]],
-  bride: [[14, 18.5, 31], [4.4, 16.2, 37]], office: [[-9.5, 6.2, 99], [-16, 4.5, 111]], facade: [[32, 8, 92], [18, 12, 41]], pool: [[50, 15, -118], [15, 2, -156]],
-  aerial: [[-120, 175, 120], [10, 0, -30]], gatehouse: [[42, 6.2, 104], [58, 5, 104]], tents: [[30, 13, -104], [-2, 4, -78]], pond: [[-7, 8, 99], [11, 1, 80]], garden: [[-4, 9, 86], [-18, 1, 64]],
+  bride: [[10, 18.2, 34], [3.5, 15.8, 38.5]], office: [[-9.5, 6.2, 99], [-16, 4.5, 111]], facade: [[32, 8, 92], [18, 12, 41]], pool: [[-6, 13, -134], [26, 1, -160]],
+  aerial: [[-120, 175, 120], [10, 0, -30]], gatehouse: [[46, 6.5, 99], [60, 4.5, 111]], tents: [[30, 13, -104], [-2, 4, -78]], pond: [[-7, 8, 99], [11, 1, 80]], garden: [[-4, 9, 86], [-18, 1, 64]],
 };
 for (const k of ['hall', 'mandap', 'puja', 'bride', 'facade']) { SHOTS[k][0][0] += world.ctx.BX; SHOTS[k][1][0] += world.ctx.BX; }
 async function renderStills() {
@@ -199,6 +201,7 @@ async function renderStills() {
   camera.aspect = w / h; camera.fov = 46; camera.updateProjectionMatrix(); grade.uniforms.lb.value = 0;
   const done = {};
   for (const img of imgs) {
+    if (window.vedaraNo3D) return;
     const id = img.dataset.shot; if (!SHOTS[id]) continue;
     if (!done[id]) {
       const [p, q] = SHOTS[id]; camera.position.copy(V(...p)); camera.lookAt(V(...q));
@@ -243,6 +246,7 @@ new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe($('t
 
 let slow = 0, frames = 0;
 function frame(now) {
+  if (window.vedaraNo3D) return;
   requestAnimationFrame(frame);
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   if (mode === 'sheet') return;
